@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="kraft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Caravan Tribe — app showcase</title>
+  <meta name="description" content="The Caravan Tribe: rent a caravan, book a caravan park, or follow a Tribe Route across India. A Raw Expeditions company.">
+  <meta name="theme-color" content="#363a07">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/zilla-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-app="t">
+  <div class="stage">
+    <aside class="showcase" aria-label="About this showcase">
+      <p class="eyebrow">Raw Expeditions Pvt. Ltd. presents</p>
+      <h1 class="show-title">The Caravan Tribe</h1>
+      <p class="show-lead">India's caravan marketplace. Travellers rent caravans and book parks with power and water. Owners list their caravans. Landowners open their gates and host.</p>
+
+      <div class="app-switch" role="group" aria-label="Choose an app">
+        <button data-app-switch="t" aria-pressed="true"><b>Traveller app</b><small>Book caravans, parks, routes</small></button>
+        <button data-app-switch="p" aria-pressed="false"><b>Partner app</b><small>Caravan owners & landowners</small></button>
+      </div>
+
+      <nav class="jump" aria-label="Jump to a screen">
+        <div class="jump-col" data-for="t">
+          <p class="eyebrow">Traveller screens</p>
+          <a href="#/t/welcome" data-jump="t/welcome">Welcome</a>
+          <a href="#/t/login" data-jump="t/login">Sign in with OTP</a>
+          <a href="#/t/explore" data-jump="t/explore">Explore</a>
+          <a href="#/t/map" data-jump="t/map">Parks map</a>
+          <a href="#/t/caravan/spiti-nomad" data-jump="t/caravan/spiti-nomad">Caravan details</a>
+          <a href="#/t/park/bir-meadow" data-jump="t/park/bir-meadow">Park details</a>
+          <a href="#/t/route/spiti-circuit" data-jump="t/route/spiti-circuit">Tribe Route</a>
+          <a href="#/t/book" data-jump="t/book">Dates & guests</a>
+          <a href="#/t/checkout" data-jump="t/checkout">Review & pay</a>
+          <a href="#/t/trips" data-jump="t/trips">My trips</a>
+          <a href="#/t/profile" data-jump="t/profile">Profile</a>
+        </div>
+        <div class="jump-col" data-for="p">
+          <p class="eyebrow">Partner screens</p>
+          <a href="#/p/role" data-jump="p/role">Choose how to join</a>
+          <a href="#/p/caravan/1" data-jump="p/caravan/1">List your caravan</a>
+          <a href="#/p/land/1" data-jump="p/land/1">Open your gates</a>
+          <a href="#/p/submitted" data-jump="p/submitted">Review status</a>
+          <a href="#/p/home" data-jump="p/home">Dashboard</a>
+          <a href="#/p/requests" data-jump="p/requests">Booking requests</a>
+          <a href="#/p/listings" data-jump="p/listings">My listings</a>
+          <a href="#/p/plans" data-jump="p/plans">Plans</a>
+        </div>
+      </nav>
+      <p class="show-fine">Clickable prototype with sample data. Revenue model: guest service fee plus host commission, lowered by a monthly subscription.</p>
+    </aside>
+
+    <div class="device" aria-label="App preview">
+      <div class="device-notch" aria-hidden="true"></div>
+      <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▲ ● ▮</span></div>
+      <main id="screen" class="screen"></main>
+      <nav id="tabbar" class="tabbar" aria-label="App"></nav>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/art.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
