@@ -5,6 +5,28 @@ Clickable prototype of The Caravan Tribe, the caravan marketplace from Raw Exped
 - **Traveller app** — sign in with OTP, explore caravans / parks / Tribe Routes, a navigator's-chart map of parks, caravan and park details, dates and guests, review and pay, booking confirmation, trips and profile.
 - **Partner app** — choose how to join (caravan owner or land/park owner), three-step listing flows that mirror the Notion signup forms, review status, dashboard, booking requests (accept / decline), listings and subscription plans.
 
+## Platform requirements coverage
+
+Built against *Caravan Tribe Platform Requirements* (customer front-end, customer dashboard, touring guide).
+
+| Requirement | Where it is in the app |
+|---|---|
+| Fewer screens, search/comparison focus | Filters open as a sheet over Explore; compare runs from a dock, not extra steps |
+| 360° 3D view of caravan | Caravan → **360° view**: drag, arrow keys or auto spin to turn a 3D model |
+| Touring guide | 360° view → **Inside & guide**: floor plan with tap-to-learn hotspots (hookups, water, heater…) |
+| Interactive walkthrough for new users | Four-step spotlight tour after first sign-in |
+| Search & filters: location (destination + proximity), calendar type, occupancy, price, amenities, ratings | Search box + **Filters** sheet: region, *Near me* with distances, Exact / Flexible ±3 days / Weekends / Any time, guests, price slider, amenities (incl. survey must-haves), rating |
+| Comparison | Tick **Compare** on up to 3 caravans → side-by-side table, best values highlighted |
+| Calendar, real-time availability, step-by-step booking | Booking calendar with booked nights struck out and a *Live* marker; 3-step bar (Dates → Review & pay → Confirmed) |
+| Ratings & reviews | Write a review from a past trip; it shows on the listing and is saved in the dashboard |
+| Route builder | Routes → **Build your own route**: start city, add/reorder/remove parks, nights per stop, distance and driving time, caravan pick, book in one go |
+| Payment gateway | Checkout with UPI / card / pay-at-pickup (gateway to be chosen) |
+| Sign up / login | Phone OTP or WhatsApp |
+| Support: AI chatbot, help desk, FAQs, email, call, SOS | **Help & support**: scripted assistant, FAQ list, help-desk ticket, email/call entries, SOS sheet (shows 112) |
+| Dashboard: overview, profile, quick links (incl. support during tours), account & payments | **Me** tab: stats, quick links, "Tour support is on" during an upcoming trip, payment methods, privacy & security |
+| Saving past reviews, community, rewards & loyalty, feedback | Me → My reviews, **Tribe Circle** Q&A, tiers and points, feedback box |
+| Vendor front-end (to be defined) | Partner app: listing flows, requests, listings, plans |
+
 Plain HTML, CSS and JavaScript. No build step, no backend: all data is sample data in `assets/js/data.js`, and progress is kept in the browser's local storage (Profile → Reset demo clears it).
 
 ## Files

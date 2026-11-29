@@ -46,7 +46,29 @@ window.TCT = window.TCT || {};
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     switch: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     chevron: '<path d="m9 6 6 6-6 6"/>',
-    calendarCheck: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'
+    calendarCheck: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    level: '<path d="M3 17h18M5 17V9h14v8"/><path d="M9 13h6"/><circle cx="12" cy="13" r="1"/>',
+    food: '<path d="M7 3v8a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 0-3 2.5-3 6s1 4 3 4v8"/>',
+    fire: '<path d="M12 3s5 4.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3 .5-5.5.5-8z"/><path d="M5 21h14"/>',
+    paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/>',
+    laundry: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6h2"/>',
+    aid: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    compare: '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M6.5 8v8M17.5 8v8"/>',
+    sos: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+    rotate: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+    cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9S10 4 7.5 5 9 9 12 9zM12 9s2-5 4.5-4S15 9 12 9z"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.7.8 3 2.6 3.5 5.2"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 4M12 17v.5"/>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    send: '<path d="m4 12 16-8-6 16-2-7z"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    card: '<rect x="3" y="6" width="18" height="13" rx="1"/><path d="M3 10h18M7 15h4"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
   };
 
   TCT.icon = function (name, size, extra) {
@@ -160,6 +182,19 @@ window.TCT = window.TCT || {};
       s += '<g transform="translate(300 ' + (H * 0.84) + ')"><path d="M-8 0 0-18 8 0z" fill="#c85a1e"/><path d="M-4 0 0-10 4 0z" fill="#f6c25a"/><path d="M-12 2h24" stroke="#1c1a12" stroke-width="3"/></g>';
     }
     return s + '</svg>';
+  };
+
+  // Faces for the 360° box model: side (both sides), front, back and roof.
+  TCT.faces = function (body) {
+    const c = '#1c1a12', w = '#f6ecd6', acc = '#363a07';
+    const side = flip => '<svg viewBox="-4 -10 124 64" preserveAspectRatio="none"><g transform="' + (flip ? 'translate(116 0) scale(-1 1)' : '') + '">' + vehicle(body, 0, 0, 1, c) + '<path d="M6 30h' + (body === 'campervan' ? 84 : 100) + '" stroke="' + acc + '" stroke-width="4"/></g></svg>';
+    const front = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="3" y="3" width="94" height="94" rx="8" fill="' + w + '" stroke="' + c + '" stroke-width="4"/>' +
+      (body === 'trailer' ? '<path d="M50 70v28" stroke="' + c + '" stroke-width="5"/><rect x="20" y="16" width="60" height="26" rx="3" fill="' + c + '"/>'
+        : '<rect x="10" y="12" width="80" height="34" rx="4" fill="' + c + '"/><circle cx="20" cy="70" r="7" fill="#f6c25a" stroke="' + c + '" stroke-width="3"/><circle cx="80" cy="70" r="7" fill="#f6c25a" stroke="' + c + '" stroke-width="3"/><rect x="34" y="64" width="32" height="12" rx="2" fill="none" stroke="' + c + '" stroke-width="3"/>') +
+      '<path d="M3 56h94" stroke="' + acc + '" stroke-width="5"/></svg>';
+    const back = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="3" y="3" width="94" height="94" rx="6" fill="' + w + '" stroke="' + c + '" stroke-width="4"/><rect x="18" y="14" width="64" height="28" rx="3" fill="' + c + '"/><circle cx="14" cy="76" r="6" fill="#c85a1e"/><circle cx="86" cy="76" r="6" fill="#c85a1e"/><rect x="38" y="70" width="24" height="12" fill="none" stroke="' + c + '" stroke-width="3"/><path d="M3 56h94" stroke="' + acc + '" stroke-width="5"/></svg>';
+    const roof = '<svg viewBox="0 0 200 100" preserveAspectRatio="none"><rect x="3" y="3" width="194" height="94" rx="10" fill="#e9dcc0" stroke="' + c + '" stroke-width="4"/><rect x="30" y="22" width="60" height="56" fill="#2b3a5c" stroke="' + c + '" stroke-width="3"/><path d="M30 41h60M30 60h60M50 22v56M70 22v56" stroke="#8aa0c8" stroke-width="1.5"/><rect x="120" y="34" width="30" height="32" rx="3" fill="none" stroke="' + c + '" stroke-width="3"/></svg>';
+    return { left: side(false), right: side(true), front, back, roof };
   };
 
   TCT.logo = function (size, light) {
