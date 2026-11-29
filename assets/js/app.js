@@ -22,7 +22,10 @@
   const save = () => { try { localStorage.setItem('tct-state', JSON.stringify(Object.assign({}, st, { toast: '' }))); } catch (e) { } };
 
   // ---------- helpers ----------
-  const go = h => { location.hash = '#/' + h; };
+  // Hash names stay plain (letters, digits, hyphens) so links work when embedded: t/caravan/x <-> t-caravan--x
+  const toHash = path => { const [a, sc, prm] = path.split('/'); return a + '-' + sc + (prm ? '--' + prm : ''); };
+  const fromHash = h => { h = h.replace(/^#\/?/, ''); if (!h) return 't/welcome'; if (h.includes('/')) return h; const a = h[0], rest = h.slice(2).split('--'); return a + '/' + rest[0] + (rest[1] ? '/' + rest[1] : ''); };
+  const go = h => { location.hash = '#' + toHash(h); };
   const stars = (r, n) => `<span class="rating">${I('star', 14, 'fill')} ${r.toFixed(1)}${n != null ? ` <span class="muted">(${n})</span>` : ''}</span>`;
   const bar = (title, back, right) => `<header class="appbar">${back ? `<button class="icon-btn" data-back aria-label="Back">${I('back', 22)}</button>` : '<span class="appbar-gap"></span>'}<h1>${title || ''}</h1>${right || '<span class="appbar-gap"></span>'}</header>`;
   const chip = (label, on, attrs) => `<button class="chip${on ? ' on' : ''}" ${attrs || ''}>${on ? I('check', 14) : ''}${esc(label)}</button>`;
@@ -511,7 +514,7 @@
   let lastKey = '';
 
   function render() {
-    const h = location.hash.replace(/^#\/?/, '') || 't/welcome';
+    const h = fromHash(location.hash);
     const parts = h.split('/');
     const key = parts[0] + '/' + parts[1];
     const fn = ROUTES[key] || T.welcome;

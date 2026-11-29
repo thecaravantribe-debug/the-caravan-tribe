@@ -1,7 +1,7 @@
 {
   "name": "The Caravan Tribe",
   "short_name": "Caravan Tribe",
-  "start_url": "./#/t/welcome",
+  "start_url": "./#t-welcome",
   "display": "standalone",
   "background_color": "#e5ca95",
   "theme_color": "#363a07",
