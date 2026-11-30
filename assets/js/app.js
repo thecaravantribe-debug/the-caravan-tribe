@@ -131,7 +131,7 @@
       <div class="welcome-copy">
         ${TCT.logo(36)}
         <h2>Pull over somewhere <em>wild.</em></h2>
-        <p>Rent a caravan, book a padav (a halt for the night) with power and water, or follow a route across India.</p>
+        <p>Rent a caravan, book a caravan park with power and water, or follow a route across India.</p>
         <button class="btn primary block" data-go="t/login">I'm travelling</button>
         <button class="btn secondary block" data-go="p/role">I own a caravan or land</button>
         <p class="fine by-raw"><img src="${RAW_LOGO}" alt="Raw Expeditions" width="74" height="38"><span>A Raw Expeditions company · <button class="link inline" data-action="intro">Watch the intro</button></span></p>
@@ -176,7 +176,7 @@
       </div>
       ${fc && tab !== 'routes' ? `<div class="chips scroll-x">${[st.f.near && 'Near me', st.f.region !== 'All India' && st.f.region, tab === 'caravans' && st.f.cal !== 'Exact dates' && st.f.cal, tab === 'caravans' && st.f.sleeps > 1 && st.f.sleeps + '+ guests', st.f.price < 20000 && 'Up to ' + inr(st.f.price), st.f.rating && st.f.rating + '+ rating', ...st.f.amen].filter(Boolean).map(x => `<button class="chip on" data-overlay="filters">${esc(String(x))}</button>`).join('')}<button class="chip" data-f-clear>Clear</button></div>` : ''}
       ${tab === 'caravans' && !fc && !q ? `<div class="pad-x"><button class="quiz-card" data-go="t/quiz">${I('compass', 26)}<div><b>First time in a caravan?</b><small>Three questions and we'll suggest one.</small></div>${I('chevron', 18)}</button></div><div style="height:14px"></div>` : ''}
-      ${tab === 'parks' ? `<div class="note">${TCT.padav(18)}<p>India has very few proper caravan parks. Every padav here is visited and checked for level ground, safe access and the hookups it lists.</p></div>` : ''}
+      ${tab === 'parks' ? `<div class="note">${TCT.padav(18)}<p>India has very few proper caravan parks. Every park here is visited and checked for level ground, safe access and the hookups it lists.</p></div>` : ''}
       ${tab === 'routes' ? `<div class="note">${I('route', 18)}<p>Self-drive routes planned by <b>Raw Expeditions</b>. Caravan and parks booked together.</p></div>` : ''}
       <div class="list">${list || `<div class="empty-card"><svg class="contour-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#tct-contour)"/></svg>${I('search', 28)}<p>Nothing matches. Try fewer filters.</p><button class="btn secondary" data-f-clear>Clear filters</button></div>`}</div>` };
   };
@@ -197,7 +197,7 @@
     }).join('');
     const india = [[68.4,23.6],[69.6,22.4],[70.9,20.7],[72.6,21.4],[72.8,19],[73.4,16.5],[74.1,14.8],[74.8,12.9],[75.8,11.2],[76.3,9.5],[77.5,8.1],[78.2,8.9],[79.3,10.3],[79.9,12.2],[80.3,13.1],[80.1,15.5],[82.3,16.6],[83.3,17.7],[85.1,19.3],[86.9,20.8],[87.9,22],[89,21.8],[88.6,24.3],[88.1,25.4],[89.8,25.9],[92,25],[93.5,24],[94.6,25.5],[95.2,26.9],[97.3,28.2],[95.5,29.2],[92,27.8],[88.9,27.3],[88.1,26.6],[86,26.6],[84,27.4],[81,28.7],[80.1,30.2],[79,31],[78.4,32.5],[79.3,33.2],[78,35.3],[76,35.8],[74.5,34.8],[73.9,33.2],[74.6,32.4],[75.3,32.2],[74.6,31],[73.9,29.9],[72.3,28.2],[70.8,27.8],[70.1,26.6],[70.5,25.2],[71.1,24.4],[68.8,24.2]];
     const outline = 'M' + india.map(([g, t]) => x(g).toFixed(1) + ' ' + y(t).toFixed(1)).join(' L') + 'Z';
-    return { nav: 'map', html: `${bar('Padavs across India')}
+    return { nav: 'map', html: `${bar('Caravan parks across India')}
       <div class="chart">
         <svg class="chart-grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           ${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 10} 0V100M0 ${i * 10}H100" />`).join('')}
@@ -282,7 +282,7 @@
         <h3 class="h-sec">What's here</h3>
         <div class="amen-grid">${all.map(a => `<div class="${p.amenities.includes(a) ? '' : 'off'}">${I(D.amenityIcon[a], 22)}<span>${a === 'Road access for big vehicles' ? 'Big-vehicle access' : a}</span></div>`).join('')}</div>
         <div class="rule"></div>
-        <h3 class="h-sec">The padav code</h3>
+        <h3 class="h-sec">The park code</h3>
         <p class="muted small">Inspired by Himachal's dev van sacred groves, where no tree is cut and no leaf is taken.</p>
         <ol class="code-list"><li>Take nothing from the forest: no wood, no leaves, no stones.</li><li>Leave your pitch as you found it. Carry out all waste.</li><li>Quiet after 10 pm; no amplified music.</li><li>Fire only in the marked ring, never left alone.</li><li>Greet the land and the people who keep it.</li></ol>
         <div class="rule"></div>
@@ -411,7 +411,7 @@
           <div style="position:absolute;left:0;right:52px;top:14px;height:40px"><span class="van" style="position:absolute;left:0;top:0;width:44px;margin-left:-4px;color:var(--ink)">${I('caravan', 34)}</span></div>
           <span class="halt" style="position:absolute;right:16px;top:20px">${TCT.padav(26)}</span></div>
         <p class="eyebrow">Booking confirmed</p>
-        <h2 class="h-display">Your padav is waiting.</h2>
+        <h2 class="h-display">Your park is booked.</h2>
         <div class="ticket big">
           <div class="row between"><small class="eyebrow">Booking</small><b class="mono">${t.ref}</b></div>
           <h3>${name}</h3>
@@ -1029,8 +1029,8 @@
   function siteFooter(app) {
     const col = (t, items) => `<div class="sf-col"><b>${t}</b>${items.map(([l, to]) => `<button data-go="${to}">${l}</button>`).join('')}</div>`;
     return `<footer class="site-foot"><div class="sf-in">
-      <div class="sf-brand">${TCT.logo(32)}<p>Pull over somewhere wild. Caravans, padavs and self-drive routes across India.</p>${TCT.seal('THE TRIBE', 76, { bottom: 'EST. IN BIR' })}</div>
-      ${col('Travel', [['Explore caravans', 't/explore'], ['Padavs map', 't/map'], ['Route builder', 't/builder'], ['Find my caravan', 't/quiz']])}
+      <div class="sf-brand">${TCT.logo(32)}<p>Pull over somewhere wild. Caravans, parks and self-drive routes across India.</p>${TCT.seal('THE TRIBE', 76, { bottom: 'EST. IN BIR' })}</div>
+      ${col('Travel', [['Explore caravans', 't/explore'], ['Parks map', 't/map'], ['Route builder', 't/builder'], ['Find my caravan', 't/quiz']])}
       ${col('Host', [['List your caravan', 'p/caravan/1'], ['Open your gates', 'p/land/1'], ['Partner plans', 'p/plans']])}
       ${col('Help', [['Support & SOS', 't/support'], ['Tribe Circle', 't/community'], ['Play the intro', 't/me']])}
       <div class="sf-company"><img src="${RAW_LOGO}" alt="Raw Expeditions" width="120" height="62">
