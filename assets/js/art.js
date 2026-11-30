@@ -221,6 +221,25 @@ window.TCT = window.TCT || {};
     return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="21"/>' + t + '<path d="M24 9 27 24 24 39 21 24z" fill="currentColor" stroke="none" opacity=".85"/><text x="24" y="7.5" font-size="6" text-anchor="middle" fill="currentColor" stroke="none" font-family="Figtree">N</text></svg>';
   };
 
+  // Round navigator's seal: "Raw Expeditions" around the top, a place line around the bottom, a mark in the middle.
+  let sealN = 0;
+  TCT.seal = function (label, size, opts) {
+    const o = opts || {}, z = size || 88, id = 'seal' + (++sealN);
+    const top = o.top || 'RAW EXPEDITIONS', bottom = o.bottom || 'BIR · HIMACHAL';
+    let ticks = '';
+    for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, r1 = i % 4 ? 41.5 : 40, x1 = 50 + Math.sin(a) * r1, y1 = 50 - Math.cos(a) * r1, x2 = 50 + Math.sin(a) * 43.5, y2 = 50 - Math.cos(a) * 43.5; ticks += '<path d="M' + x1.toFixed(2) + ' ' + y1.toFixed(2) + 'L' + x2.toFixed(2) + ' ' + y2.toFixed(2) + '"/>'; }
+    return '<svg class="seal" width="' + z + '" height="' + z + '" viewBox="0 0 100 100" role="img" aria-label="' + top.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase()) + ': ' + label + '">' +
+      '<defs><path id="' + id + 't" d="M50 50 m-33 0 a33 33 0 1 1 66 0"/><path id="' + id + 'b" d="M50 50 m-37.5 0 a37.5 37.5 0 0 0 75 0"/></defs>' +
+      '<circle cx="50" cy="50" r="48" fill="var(--seal-bg, #F6F1E7)"/>' +
+      '<g fill="none" stroke="var(--seal-ink, #2B3A67)" stroke-width="1.2"><circle cx="50" cy="50" r="46.5"/><circle cx="50" cy="50" r="44.5" stroke-width=".6"/>' + ticks + '<circle cx="50" cy="50" r="25"/></g>' +
+      '<g fill="var(--seal-ink, #2B3A67)" font-family="Figtree, sans-serif" font-weight="700" letter-spacing="1.6">' +
+      '<text font-size="8.4"><textPath href="#' + id + 't" startOffset="50%" text-anchor="middle">' + top + '</textPath></text>' +
+      '<text font-size="6.2" letter-spacing="1.2"><textPath href="#' + id + 'b" startOffset="50%" text-anchor="middle">' + bottom + '</textPath></text>' +
+      '<path d="M50 30 53 47 50 70 47 47z" opacity=".9"/><path d="M30 50 47 47 70 50 47 53z" opacity=".35"/>' +
+      '<rect x="27" y="45" width="46" height="10" rx="1.5" fill="var(--seal-accent, #A84E2A)"/>' +
+      '<text x="50" y="52.6" font-size="6" text-anchor="middle" fill="#FFFDF8" letter-spacing="1">' + label + '</text></g></svg>';
+  };
+
   TCT.logo = function (size, light) {
     const c = light ? 'var(--cream)' : 'var(--primary)';
     const s = size || 28;

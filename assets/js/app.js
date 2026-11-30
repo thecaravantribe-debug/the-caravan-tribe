@@ -4,6 +4,7 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const byId = (list, id) => list.find(x => x.id === id);
+  const RAW_LOGO = 'assets/img/raw-expeditions-logo.png';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- state ----------
@@ -67,6 +68,17 @@
     return { lines, total: sub + fee + gst, n };
   }
 
+  // Picture: the illustrated scene always renders; a credited sample photo sits on top once it loads.
+  function P(kind, id, o) {
+    o = o || {};
+    const svg = S(kind, id, o), ph = (D.photos || {})[id];
+    if (!ph || o.noPhoto) return svg;
+    const u = w => `${ph.src}?auto=format&fit=crop&w=${w}&q=72`;
+    const w = o.w || (o.h && o.h <= 130 ? 240 : 900);
+    const credit = o.credit ? `<span class="ph-credit">Sample photo · ${o.link ? `<a href="${ph.page}?utm_source=the_caravan_tribe&utm_medium=referral" target="_blank" rel="noopener noreferrer">${esc(ph.by)}</a> on <a href="https://unsplash.com/?utm_source=the_caravan_tribe&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a>` : esc(ph.by) + ' / Unsplash'}</span>` : '';
+    return `<span class="pic">${svg}<img class="ph" src="${u(w)}" srcset="${u(Math.round(w / 2))} ${Math.round(w / 2)}w, ${u(w)} ${w}w, ${u(w * 2)} ${w * 2}w" sizes="${o.sizes || (w > 400 ? '(min-width: 901px) 50vw, 100vw' : '120px')}" alt="${esc(ph.alt)}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">${credit}</span>`;
+  }
+
   // All-in price for a card: rental + Tribe fee + GST for the selected dates (no surprises later).
   function allIn(kind, it) {
     const b = st.booking, n = Math.max(1, (b.end || b.start + 4) - b.start);
@@ -77,7 +89,7 @@
   // ---------- cards ----------
   const caravanCard = (c, km) => `
     <article class="card" data-go="t/caravan/${c.id}" tabindex="0" role="link" aria-label="${esc(c.name)}">
-      <div class="card-media">${S(c.scene, c.id, { vehicle: c.body, h: 220, label: c.name })}
+      <div class="card-media">${P(c.scene, c.id, { vehicle: c.body, h: 220, label: c.name, credit: true })}
         <span class="badge">${c.type}</span>
         <button class="save${st.saved[c.id] ? ' on' : ''}" data-save="${c.id}" aria-label="Save">${I('heart', 18)}</button></div>
       <div class="card-body">
@@ -91,7 +103,7 @@
     </article>`;
   const parkCard = (p, km) => `
     <article class="card" data-go="t/park/${p.id}" tabindex="0" role="link" aria-label="${esc(p.name)}">
-      <div class="card-media">${S(p.scene, p.id, { h: 220, label: p.name })}<span class="badge">${p.kind}</span>
+      <div class="card-media">${P(p.scene, p.id, { h: 220, label: p.name, credit: true })}<span class="badge">${p.kind}</span>
         <span class="spots">${p.free} of ${p.spots} pitches free</span></div>
       <div class="card-body">
         <div class="row between"><p class="eyebrow">${p.place.split(',').slice(-1)[0].trim()}</p>${stars(p.rating, p.reviews)}</div>
@@ -102,7 +114,7 @@
     </article>`;
   const routeCard = r => `
     <article class="card card-wide" data-go="t/route/${r.id}" tabindex="0" role="link" aria-label="${esc(r.name)}">
-      <div class="card-media short">${S(r.scene, r.id, { h: 160, label: r.name })}<span class="badge olive">Tribe Route</span></div>
+      <div class="card-media short">${P(r.scene, r.id, { h: 160, label: r.name, credit: true })}<span class="badge olive">Tribe Route</span><span class="card-seal">${TCT.seal('ROUTE', 54, { bottom: 'PLANNED BY US' })}</span></div>
       <div class="card-body">
         <h3>${r.name}</h3>
         <p class="meta">${r.days} days · ${r.km.toLocaleString('en-IN')} km · ${r.level} · ${r.season}</p>
@@ -115,14 +127,14 @@
 
   T.welcome = () => ({ html: `
     <div class="welcome">
-      <div class="welcome-art">${S('mountain', 'welcome', { vehicle: 'motorhome', tribe: true, h: 420, label: 'A caravan parked in the mountains' })}</div>
+      <div class="welcome-art">${P('mountain', 'welcome', { vehicle: 'motorhome', tribe: true, h: 420, label: 'A caravan parked in the mountains', credit: true, link: true, eager: true, w: 1600, sizes: '(min-width: 901px) 60vw, 100vw' })}<span class="hero-seal">${TCT.seal('THE TRIBE', 104, { bottom: 'EST. IN BIR' })}</span></div>
       <div class="welcome-copy">
         ${TCT.logo(36)}
         <h2>Pull over somewhere <em>wild.</em></h2>
         <p>Rent a caravan, book a padav (a halt for the night) with power and water, or follow a route across India.</p>
         <button class="btn primary block" data-go="t/login">I'm travelling</button>
         <button class="btn secondary block" data-go="p/role">I own a caravan or land</button>
-        <p class="fine">A Raw Expeditions company · <button class="link inline" data-action="intro">Watch the intro</button></p>
+        <p class="fine by-raw"><img src="${RAW_LOGO}" alt="Raw Expeditions" width="74" height="38"><span>A Raw Expeditions company · <button class="link inline" data-action="intro">Watch the intro</button></span></p>
       </div>
     </div>` });
 
@@ -197,18 +209,18 @@
       </div>
       <div class="sheet">
         <p class="eyebrow">${D.parks.length} parks · ${D.parks.reduce((a, p) => a + p.free, 0)} pitches free this week</p>
-        <div class="mini-list">${D.parks.map(p => `<button class="mini" data-go="t/park/${p.id}"><div class="mini-art">${S(p.scene, p.id, { h: 120 })}</div><div><b>${p.name}</b><small>${p.place.split(',').slice(-1)[0]} · ${inr(p.rate)}</small></div></button>`).join('')}</div>
+        <div class="mini-list">${D.parks.map(p => `<button class="mini" data-go="t/park/${p.id}"><div class="mini-art">${P(p.scene, p.id, { h: 120 })}</div><div><b>${p.name}</b><small>${p.place.split(',').slice(-1)[0]} · ${inr(p.rate)}</small></div></button>`).join('')}</div>
       </div>` };
   };
 
   T.caravan = id => {
     const c = byId(D.caravans, id) || D.caravans[0];
     return { html: `
-      <div class="hero-media">${S(c.scene, c.id, { vehicle: c.body, h: 300, label: c.name })}
+      <div class="hero-media">${P(c.scene, c.id, { vehicle: c.body, h: 300, label: c.name, credit: true, link: true, eager: true, w: 1400 })}
         <button class="icon-btn float left" data-back aria-label="Back">${I('back', 22)}</button>
         <button class="icon-btn float right save${st.saved[c.id] ? ' on' : ''}" data-save="${c.id}" aria-label="Save">${I('heart', 20)}</button>
         <button class="view360" data-go="t/view/${c.id}">${I('cube', 18)} 360° view</button>
-        <span class="illus-note">Illustration · verified photos at launch</span></div>
+        </div>
       <div class="pad detail">
         <p class="eyebrow">${c.type} · ${c.base}</p>
         <h2 class="h-display">${c.name}</h2>
@@ -221,10 +233,11 @@
         </div>
         <p class="lead">${c.blurb}</p>
         <div class="trust" aria-label="Why you can trust this booking">
-          <div>${I('shield', 20)}<b>Verified vehicle</b><small>Inspected Nov 2026 · RC and insurance checked</small></div>
+          <div class="trust-seal">${TCT.seal('INSPECTED', 56)}<b>Inspected by Raw Expeditions</b><small>Nov 2026 · RC, insurance and a road test</small></div>
           <div>${I('doc', 20)}<b>Damage cover</b><small>Up to ₹2,00,000 included</small></div>
           <div>${I('truck', 20)}<b>Roadside help</b><small>24 × 7 across your route</small></div>
           <div>${I('chat', 20)}<b>Real people</b><small>WhatsApp support, 7 am – 11 pm</small></div>
+          <div>${I('lock', 20)}<b>Pay on the platform</b><small>Money held safely until pickup</small></div>
         </div>
         <div class="contact-row"><button class="btn secondary" data-toast="Opens WhatsApp with ${esc(c.host.name.split(' ')[0])} (demo)">${I('chat', 18)} WhatsApp host</button><button class="btn secondary" data-toast="Video walkaround requested. ${esc(c.host.name.split(' ')[0])} usually replies in 20 min (demo)">${I('camera', 18)} Live walkaround</button></div>
         <p class="resp">${I('clock', 14)} Usually replies within 20 minutes</p>
@@ -251,7 +264,7 @@
     const p = byId(D.parks, id) || D.parks[0];
     const all = Object.keys(D.amenityIcon);
     return { html: `
-      <div class="hero-media">${S(p.scene, p.id, { h: 300, label: p.name })}
+      <div class="hero-media">${P(p.scene, p.id, { h: 300, label: p.name, credit: true, link: true, eager: true, w: 1400 })}
         <button class="icon-btn float left" data-back aria-label="Back">${I('back', 22)}</button></div>
       <div class="pad detail">
         <p class="eyebrow">${p.kind}</p>
@@ -259,6 +272,7 @@
         <p class="meta">${I('pin', 16)} ${p.place}</p>
         <p>${stars(p.rating, p.reviews)} · <b>${p.free}</b> of ${p.spots} pitches free</p>
         <p class="lead">${p.blurb}</p>
+        <div class="visited">${TCT.seal('VISITED', 60)}<p><b>Visited by Raw Expeditions</b>Level ground, access road and every hookup listed here were checked on site.</p></div>
         <h3 class="h-sec">Pitch types</h3>
         <div class="pitch-types">
           <div><span class="glyph">${TCT.padav(22)}</span><span><b>Caravan pitch with hookup</b><small>Level, about 8 × 4 m, 16 A power</small></span><b>${inr(p.rate)}</b></div>
@@ -277,7 +291,7 @@
         ${st.myReviews.filter(r => r.id === p.id).map(r => `<h3 class="h-sec">Your review</h3><blockquote class="review mine"><p>"${esc(r.text || r.likes.join(', '))}"</p><footer>${'★'.repeat(r.stars)} · ${r.date}</footer></blockquote>`).join('')}
         <h3 class="h-sec">No caravan yet?</h3>
         <p class="muted">Rent one and we'll deliver it here, set up and hooked in.</p>
-        <div class="scroll-x cards-x">${D.caravans.filter(c => c.use.includes('Delivered to a park')).map(c => `<button class="mini" data-action="book-caravan" data-id="${c.id}" data-park="${p.id}"><div class="mini-art">${S(c.scene, c.id, { vehicle: c.body, h: 120 })}</div><div><b>${c.name}</b><small>${inr(c.rate)} / night</small></div></button>`).join('')}</div>
+        <div class="scroll-x cards-x">${D.caravans.filter(c => c.use.includes('Delivered to a park')).map(c => `<button class="mini" data-action="book-caravan" data-id="${c.id}" data-park="${p.id}"><div class="mini-art">${P(c.scene, c.id, { vehicle: c.body, h: 120 })}</div><div><b>${c.name}</b><small>${inr(c.rate)} / night</small></div></button>`).join('')}</div>
       </div>
       <div class="cta-bar"><div><b>${inr(quote({ kind: 'park', id: p.id, start: st.booking.start, end: st.booking.end || st.booking.start + 4 }).total)}</b> <small>total</small><small class="muted block">${st.booking.start}–${st.booking.end || st.booking.start + 4} Dec · fees and GST included</small></div>
         <button class="btn primary" data-action="book-park" data-id="${p.id}">Reserve</button></div>` };
@@ -287,10 +301,10 @@
     const r = byId(D.routes, id) || D.routes[0];
     const c = byId(D.caravans, r.caravan);
     return { html: `
-      <div class="hero-media">${S(r.scene, r.id, { vehicle: c.body, h: 280, label: r.name })}
+      <div class="hero-media">${P(r.scene, r.id, { vehicle: c.body, h: 280, label: r.name, credit: true, link: true, eager: true, w: 1400 })}<span class="hero-seal">${TCT.seal('ROUTE', 96, { bottom: 'PLANNED BY US' })}</span>
         <button class="icon-btn float left" data-back aria-label="Back">${I('back', 22)}</button></div>
       <div class="pad detail">
-        <p class="eyebrow">Tribe Route · by Raw Expeditions</p>
+        <p class="eyebrow">Tribe Route · planned and checked by Raw Expeditions</p>
         <h2 class="h-display">${r.name}</h2>
         <div class="specs">
           <div>${I('trips', 20)}<b>${r.days}</b><small>Days</small></div>
@@ -325,7 +339,7 @@
     return { html: `${bar('Dates & guests', true)}
       <div class="pad">
         ${bsteps(1)}
-        <div class="summary-chip">${S(item.scene, item.id, { vehicle: item.body, h: 120 })}<div><small class="eyebrow">${b.kind === 'caravan' ? item.type : 'Park pitch'}</small><b>${item.name}</b></div></div>
+        <div class="summary-chip">${P(item.scene, item.id, { vehicle: item.body, h: 120 })}<div><small class="eyebrow">${b.kind === 'caravan' ? item.type : 'Park pitch'}</small><b>${item.name}</b></div></div>
         <h3 class="h-sec">December 2026</h3>
         ${cal}
         <div class="legend"><span><i class="lg-b"></i>Booked</span><span><i class="lg-s"></i>Your dates</span><span class="live-dot">Live</span></div>
@@ -414,7 +428,7 @@
 
   T.trips = () => {
     const up = st.trips.filter(t => !t.past), past = st.trips.filter(t => t.past);
-    const row = t => { const it = t.kind === 'caravan' ? byId(D.caravans, t.id) : byId(D.parks, t.id); const rv = st.myReviews.find(r => r.ref === t.ref); return `<div class="trip"><div class="mini-art">${S(it.scene, it.id, { vehicle: it.body, h: 120 })}</div><div class="grow"><small class="eyebrow">${t.past ? 'Completed' : 'Upcoming'} · ${t.ref}</small><b>${it.name}</b><small>${t.start} → ${t.end} · ${t.nights} nights</small>
+    const row = t => { const it = t.kind === 'caravan' ? byId(D.caravans, t.id) : byId(D.parks, t.id); const rv = st.myReviews.find(r => r.ref === t.ref); return `<div class="trip"><div class="mini-art">${P(it.scene, it.id, { vehicle: it.body, h: 120 })}</div><div class="grow"><small class="eyebrow">${t.past ? 'Completed' : 'Upcoming'} · ${t.ref}</small><b>${it.name}</b><small>${t.start} → ${t.end} · ${t.nights} nights</small>
       ${t.past ? (rv ? `<small class="reviewed">${'★'.repeat(rv.stars)} Reviewed</small>` : `<button class="link" data-go="t/review/${t.ref}">Write a review</button>`) : `<button class="link" data-go="t/support">Tour support</button>`}</div></div>`; };
     return { nav: 'trips', html: `${bar('My trips')}
       <div class="pad">
@@ -512,7 +526,7 @@
     return { html: `${bar('Compare caravans', true)}
       <div class="cmp-wrap">
         <table class="cmp" style="--cols:${list.length}">
-          <thead><tr><th scope="col"><span class="sr">Feature</span></th>${list.map(c => `<th scope="col"><div class="cmp-art">${S(c.scene, c.id, { vehicle: c.body, h: 120 })}</div><b>${c.name}</b><button class="link" data-cmp="${c.id}">Remove</button></th>`).join('')}</tr></thead>
+          <thead><tr><th scope="col"><span class="sr">Feature</span></th>${list.map(c => `<th scope="col"><div class="cmp-art">${P(c.scene, c.id, { vehicle: c.body, h: 120 })}</div><b>${c.name}</b><button class="link" data-cmp="${c.id}">Remove</button></th>`).join('')}</tr></thead>
           <tbody>${rows.map(([l, v, hl]) => `<tr><th scope="row">${l}</th>${v.map((x, i) => `<td class="${hl && hl[i] ? 'win' : ''}">${x}</td>`).join('')}</tr>`).join('')}</tbody>
           <tfoot><tr><th></th>${list.map(c => `<td><button class="btn primary small-btn" data-action="book-caravan" data-id="${c.id}">Book</button><button class="link" data-go="t/view/${c.id}">360° view</button></td>`).join('')}</tr></tfoot>
         </table>
@@ -597,7 +611,7 @@
         <h3 class="h-sec">Add a stop</h3>
         <div class="chips">${avail.map(p => `<button class="chip" data-radd="${p.id}">${I('plus', 14)}${p.name}</button>`).join('')}</div>
         <h3 class="h-sec">Your caravan</h3>
-        <div class="scroll-x cards-x">${D.caravans.map(x => `<button class="mini${x.id === r.caravan ? ' sel-mini' : ''}" data-rcar="${x.id}"><div class="mini-art">${S(x.scene, x.id, { vehicle: x.body, h: 120 })}</div><div><b>${x.name}</b><small>${inr(x.rate)} / night</small></div></button>`).join('')}</div>
+        <div class="scroll-x cards-x">${D.caravans.map(x => `<button class="mini${x.id === r.caravan ? ' sel-mini' : ''}" data-rcar="${x.id}"><div class="mini-art">${P(x.scene, x.id, { vehicle: x.body, h: 120 })}</div><div><b>${x.name}</b><small>${inr(x.rate)} / night</small></div></button>`).join('')}</div>
         <p class="fine">Distances are straight-line × 1.3 for roads. Raw Expeditions checks every route before you go.</p>
       </div>
       <div class="cta-bar"><div><b>${inr(c.rate * Math.max(nights, 1) + parkCost)}</b> <small>before fees</small><small class="muted block">${c.name} + ${r.stops.length} park${r.stops.length === 1 ? '' : 's'}</small></div>
@@ -612,7 +626,7 @@
     const likes = t.kind === 'caravan' ? ['Spotless', 'Easy to drive', 'Warm at night', 'Great host', 'As pictured'] : ['Level pitches', 'Hookup worked', 'Clean toilets', 'Great host', 'Scenic'];
     return { html: `${bar('Write a review', true)}
       <div class="pad">
-        <div class="summary-chip">${S(it.scene, it.id, { vehicle: it.body, h: 120 })}<div><small class="eyebrow">${t.start} → ${t.end}</small><b>${it.name}</b></div></div>
+        <div class="summary-chip">${P(it.scene, it.id, { vehicle: it.body, h: 120 })}<div><small class="eyebrow">${t.start} → ${t.end}</small><b>${it.name}</b></div></div>
         <h3 class="h-sec">How was it?</h3>
         <div class="stars-in" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button role="radio" aria-checked="${d.stars === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-star="${n}" class="${n <= d.stars ? 'on' : ''}">${I('star', 34, n <= d.stars ? 'fill' : '')}</button>`).join('')}</div>
         <h3 class="h-sec">What stood out</h3>
@@ -727,6 +741,7 @@
           <li><button data-action="reset">${I('close', 20)}<span>Reset demo<small>Clears trips, reviews and requests</small></span>${I('chevron', 18)}</button></li>
         </ul>
 
+        <div class="by-raw block-raw"><img src="${RAW_LOGO}" alt="Raw Expeditions" width="74" height="38"><span>The Caravan Tribe is a Raw Expeditions company</span></div>
         <h3 class="h-sec">Feedback & suggestions</h3>
         <label class="field flush"><span class="sr">Your suggestion</span><textarea rows="3" data-feedback placeholder="What should we build next? Where do you want a park?">${esc(st.feedback)}</textarea></label>
         <button class="btn secondary block" data-action="feedback">${I('bulb', 18)} Send to the team</button>
@@ -779,7 +794,7 @@
         <h2 class="quiz-q">${ranked[0].name}</h2>
         <div class="match">${caravanCard(ranked[0])}</div>
         <h3 class="h-sec">Also worth a look</h3>
-        <div class="scroll-x cards-x">${ranked.slice(1, 3).map(x => `<button class="mini" data-go="t/caravan/${x.id}"><div class="mini-art">${S(x.scene, x.id, { vehicle: x.body, h: 120 })}</div><div><b>${x.name}</b><small>${x.type} · sleeps ${x.sleeps}</small></div></button>`).join('')}</div>
+        <div class="scroll-x cards-x">${ranked.slice(1, 3).map(x => `<button class="mini" data-go="t/caravan/${x.id}"><div class="mini-art">${P(x.scene, x.id, { vehicle: x.body, h: 120 })}</div><div><b>${x.name}</b><small>${x.type} · sleeps ${x.sleeps}</small></div></button>`).join('')}</div>
         <button class="btn ghost block" data-action="quiz-again">Start again</button>
       </div>` };
   };
@@ -911,7 +926,7 @@
   Pp.listings = () => ({ nav: 'listings', html: `${bar('My listings', false, `<button class="icon-btn" data-go="p/role" aria-label="Add listing">${I('plus', 22)}</button>`)}
     <div class="pad">${D.partner.listings.map(l => { const c = byId(D.caravans, l.id); return `
       <article class="card listing">
-        <div class="card-media short">${S(c.scene, c.id, { vehicle: c.body, h: 160 })}<span class="badge ${l.status === 'Live' ? 'olive' : ''}">${l.status}</span></div>
+        <div class="card-media short">${P(c.scene, c.id, { vehicle: c.body, h: 160 })}<span class="badge ${l.status === 'Live' ? 'olive' : ''}">${l.status}</span></div>
         <div class="card-body">
           <h3>${c.name}</h3><p class="meta">${c.type} · ${inr(c.rate)} / night</p>
           ${l.status === 'Live' ? `<div class="occ"><span style="width:${l.occupancy}%"></span></div><small class="muted">${l.occupancy}% booked over the next 30 days</small>
@@ -959,13 +974,14 @@
     const screen = $('#screen');
     const keepScroll = key === lastKey;
     const y = screen.scrollTop;
-    screen.innerHTML = out.html;
+    screen.innerHTML = out.html + (isWeb() ? siteFooter(app) : '');
     if (key !== lastKey) { screen.classList.remove('entering'); void screen.offsetWidth; screen.classList.add('entering'); clearTimeout(render.t); render.t = setTimeout(() => screen.classList.remove('entering'), 420); }
     screen.classList.toggle('has-cta', !!$('.cta-bar', screen));
     screen.classList.toggle('has-nav', !!out.nav);
     $('#tabbar').innerHTML = out.nav ? NAV[app].map(([k, l, ic, to]) => `<button data-go="${to}" class="${out.nav === k ? 'on' : ''}" aria-current="${out.nav === k ? 'page' : 'false'}">${I(ic, 22)}<span>${l}</span></button>`).join('') : '';
     $('#tabbar').hidden = !out.nav;
     renderTopnav(app, key);
+    screen.querySelectorAll('img.ph').forEach(im => { if (im.complete && im.naturalWidth) im.classList.add('in'); });
     screen.scrollTop = keepScroll ? y : 0;
     $('.device').classList.toggle('scrolled', screen.scrollTop > 8);
     lastKey = key;
@@ -1001,12 +1017,26 @@
       : [['Explore', 't/explore', ['t/explore', 't/caravan', 't/park', 't/route', 't/compare', 't/view', 't/quiz']], ['Map', 't/map', ['t/map']], ['Route builder', 't/builder', ['t/builder']], ['Trips', 't/trips', ['t/trips', 't/review', 't/book', 't/checkout', 't/confirmed']]];
     nav.innerHTML = `<div class="topnav-in">
       <button class="topnav-logo" data-go="${app === 'p' ? 'p/home' : 't/explore'}" aria-label="The Caravan Tribe home">${TCT.logo(34)}${app === 'p' ? '<span class="pill">Partner</span>' : ''}</button>
+      <span class="topnav-by" aria-label="A Raw Expeditions company">by <img src="${RAW_LOGO}" alt="Raw Expeditions" width="54" height="28"></span>
       <nav class="topnav-links" aria-label="Main">${links.map(([l, to, ks]) => `<button data-go="${to}" class="${ks.includes(key) ? 'on' : ''}" aria-current="${ks.includes(key) ? 'page' : 'false'}">${l}</button>`).join('')}</nav>
       <div class="topnav-right">
         ${app === 'p' ? `<button class="btn ghost" data-go="t/explore">Switch to travelling</button>` : `<button class="btn ghost" data-go="p/role">List your caravan or land</button><button class="icon-btn" data-go="t/support" aria-label="Help and support">${I('help', 22)}</button>`}
         <button class="icon-btn" data-view="phone" aria-label="Switch to phone preview" title="Phone preview">${I('device', 20)}</button>
         ${app === 't' ? (st.signedIn ? `<button class="topnav-me${key === 't/me' ? ' on' : ''}" data-go="t/me" aria-label="Your dashboard"><span class="avatar sm">AK</span></button>` : `<button class="btn primary" data-go="t/login">Sign in</button>`) : `<span class="avatar sm">TN</span>`}
       </div></div>`;
+  }
+
+  function siteFooter(app) {
+    const col = (t, items) => `<div class="sf-col"><b>${t}</b>${items.map(([l, to]) => `<button data-go="${to}">${l}</button>`).join('')}</div>`;
+    return `<footer class="site-foot"><div class="sf-in">
+      <div class="sf-brand">${TCT.logo(32)}<p>Pull over somewhere wild. Caravans, padavs and self-drive routes across India.</p>${TCT.seal('THE TRIBE', 76, { bottom: 'EST. IN BIR' })}</div>
+      ${col('Travel', [['Explore caravans', 't/explore'], ['Padavs map', 't/map'], ['Route builder', 't/builder'], ['Find my caravan', 't/quiz']])}
+      ${col('Host', [['List your caravan', 'p/caravan/1'], ['Open your gates', 'p/land/1'], ['Partner plans', 'p/plans']])}
+      ${col('Help', [['Support & SOS', 't/support'], ['Tribe Circle', 't/community'], ['Play the intro', 't/me']])}
+      <div class="sf-company"><img src="${RAW_LOGO}" alt="Raw Expeditions" width="120" height="62">
+        <p><b>The Caravan Tribe is a Raw Expeditions company.</b><br>Raw Expeditions Pvt. Ltd. · WeWork Enam Sambhav, C-20, G Block, BKC, Bandra East, Mumbai 400051<br>Base: Bir, Himachal Pradesh · wishwas@rawexpeditions.com</p></div>
+      <p class="sf-legal">© 2026 Raw Expeditions Pvt. Ltd. Listings and prices shown are samples. Sample photos are from Unsplash and credited on each image; they will be replaced by our own photography.</p>
+    </div></footer>`;
   }
 
   // ---------- opening intro (the caravan sting) ----------
@@ -1224,6 +1254,8 @@
 
   $('#screen').addEventListener('scroll', e => $('.device').classList.toggle('scrolled', e.target.scrollTop > 8), { passive: true });
   try { let th = localStorage.getItem('tct-theme'); if (th === 'kraft') th = 'day'; if (th) document.documentElement.dataset.theme = th; } catch (e) { }
+  document.addEventListener('load', e => { if (e.target.classList && e.target.classList.contains('ph')) e.target.classList.add('in'); }, true);
+  document.addEventListener('error', e => { const t = e.target; if (t.classList && t.classList.contains('ph')) { const c = t.parentNode && t.parentNode.querySelector('.ph-credit'); if (c) c.remove(); t.remove(); } }, true);
   window.addEventListener('hashchange', render);
   window.addEventListener('resize', () => { clearTimeout(render.rz); render.rz = setTimeout(render, 150); });
   render();

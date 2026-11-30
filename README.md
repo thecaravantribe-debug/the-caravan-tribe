@@ -38,6 +38,12 @@ Built against *Caravan Tribe Platform Requirements* (customer front-end, custome
 | Saving past reviews, community, rewards & loyalty, feedback | Me → My reviews, **Tribe Circle** Q&A, tiers and points, feedback box |
 | Vendor front-end (to be defined) | Partner app: listing flows, requests, listings, plans |
 
+## Photos and branding
+
+- **Sample photos:** 16 photos free under the [Unsplash License](https://unsplash.com/license), each checked as free (not Unsplash+) and hot-linked as Unsplash asks. Every photo carries "Sample photo" and the photographer's name, with a link on detail pages. The list and credits are in `assets/js/data.js` → `TCT.data.photos`; replace each entry with your own photography before launch.
+- **Fallback:** the illustrated scene always renders underneath. If a photo can't load (offline file, blocked network, the Claude preview), the illustration shows instead, with no broken images.
+- **Raw Expeditions branding** only where the claim is ours: the round navigator's seal for *Inspected by Raw Expeditions* (vehicles), *Visited by Raw Expeditions* (parks) and *Route planned by us*; "by Raw Expeditions" beside the logo in the top bar; a company footer with Raw Expeditions Pvt. Ltd. details; and a company line on the landing page and the Me page. The logo file is `assets/img/raw-expeditions-logo.png`; swap in the new seal logo when it is final.
+
 ## Browser version and phone preview
 
 - **Browser version (default on screens wider than 900 px):** a full website layout with a top navigation bar, a listings grid, two-column detail pages with a sticky booking card, and centred dialogs. Switch with the phone icon in the top bar.

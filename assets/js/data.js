@@ -193,3 +193,25 @@ TCT.data = {
   fees: { service: 0.07, gst: 0.18, delivery: 2500 },
   tiers: [['Wanderer', 0], ['Nomad', 1000], ['Pathfinder', 2500], ['Trailblazer', 5000]]
 };
+
+/* Sample photos: free under the Unsplash License (https://unsplash.com/license), hot-linked as Unsplash asks,
+   credited on every image. Replace with Raw Expeditions' own photography before launch.
+   If an image cannot load (offline, blocked), the illustrated scene underneath shows instead. */
+TCT.data.photos = {
+  welcome:          { src: 'https://images.unsplash.com/photo-1771186936798-ba204c911381', by: 'Jefferson Sees', page: 'https://unsplash.com/photos/p5XtL5hfHiI', alt: 'Two people stargazing from a car under a starry night sky' },
+  'spiti-nomad':    { src: 'https://images.unsplash.com/photo-1764148508104-f3de381f7d5f', by: 'Miraxh Tereziu', page: 'https://unsplash.com/photos/B7KXcKPdkqM', alt: 'White camper van parked in front of snowy mountains' },
+  'dune-drifter':   { src: 'https://images.unsplash.com/photo-1698149992307-99f79f554a65', by: 'Jack Swords', page: 'https://unsplash.com/photos/jbHObysk4XA', alt: 'A van driving down a dirt road through the desert' },
+  'konkan-cruiser': { src: 'https://images.unsplash.com/photo-1789043550893-ac2142339a23', by: 'Peyman Shojaei', page: 'https://unsplash.com/photos/9teiSjD2gR8', alt: 'A motorhome parked on a narrow coastal road' },
+  'tribe-trailer':  { src: 'https://images.unsplash.com/photo-1688380303965-9ea8df4670fc', by: 'Daniel J. Schwarz', page: 'https://unsplash.com/photos/IjYaRQBLSO0', alt: 'A trailer parked in the woods' },
+  'coorg-canopy':   { src: 'https://images.unsplash.com/photo-1614424964060-343714d89e8e', by: 'Felix Braas', page: 'https://unsplash.com/photos/MLxNNd8mJoA', alt: 'Two motorhomes parked on grass beside a forest' },
+  'bir-meadow':     { src: 'https://images.unsplash.com/photo-1625124313248-903aa145ac51', by: 'Naman Sood', page: 'https://unsplash.com/photos/2OAiXSRFxLo', alt: 'A paraglider over the green hills of Bir, Himachal Pradesh' },
+  chandratal:       { src: 'https://images.unsplash.com/photo-1584160813714-746df50bf24b', by: 'Sangita Ekka', page: 'https://unsplash.com/photos/ytN7IuAf1kU', alt: 'Chandratal lake below Himalayan peaks' },
+  'rann-salt':      { src: 'https://images.unsplash.com/photo-1628265512314-a9464859fe0c', by: 'Krunal Lakhatariya', page: 'https://unsplash.com/photos/_x0u6sxc704', alt: 'A camel on the white salt of the Rann of Kutch' },
+  'sal-forest':     { src: 'https://images.unsplash.com/photo-1614434688212-141223a9d150', by: 'Shiven Singh Panwar', page: 'https://unsplash.com/photos/3vvURgosYhg', alt: 'A river running through forest' },
+  'palolem-palms':  { src: 'https://images.unsplash.com/photo-1730203548533-5887730194d0', by: 'Aditi Bhaduri', page: 'https://unsplash.com/photos/5ce4bceZgNU', alt: 'A sandy beach with rocks and trees in Goa' },
+  'coffee-halt':    { src: 'https://images.unsplash.com/photo-1560357647-62a43d9897bb', by: 'Paras Hazare', page: 'https://unsplash.com/photos/6GfRiJBkzwA', alt: 'Green hillside under clouds in Coorg' },
+  'thar-dunes':     { src: 'https://images.unsplash.com/photo-1602858659965-ea6f743b7679', by: 'Ivy Aralia Nizar', page: 'https://unsplash.com/photos/bz0MRsFvAzg', alt: 'A camel ride across the dunes near Jaisalmer' },
+  'spiti-circuit':  { src: 'https://images.unsplash.com/photo-1653844573020-71f77a0ccb8c', by: 'Naman Sood', page: 'https://unsplash.com/photos/PgxNcCK7tVk', alt: 'Key Monastery in the Spiti Valley' },
+  'thar-loop':      { src: 'https://images.unsplash.com/photo-1697464026024-046547ebd141', by: 'Adrian Schledorn', page: 'https://unsplash.com/photos/Wr7hBqwwklc', alt: 'A camel caravan crossing the Thar desert' },
+  'konkan-coast':   { src: 'https://images.unsplash.com/photo-1642245033004-6852dfc0f7d6', by: 'Jatin Basia', page: 'https://unsplash.com/photos/MJvuAXApMl8', alt: 'Water framed by palm trees on the Konkan coast' }
+};
