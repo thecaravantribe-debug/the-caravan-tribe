@@ -38,6 +38,13 @@ Built against *Caravan Tribe Platform Requirements* (customer front-end, custome
 | Saving past reviews, community, rewards & loyalty, feedback | Me → My reviews, **Tribe Circle** Q&A, tiers and points, feedback box |
 | Vendor front-end (to be defined) | Partner app: listing flows, requests, listings, plans |
 
+## Browser version and phone preview
+
+- **Browser version (default on screens wider than 900 px):** a full website layout with a top navigation bar, a listings grid, two-column detail pages with a sticky booking card, and centred dialogs. Switch with the phone icon in the top bar.
+- **Phone preview:** the original phone frame with the showcase panel and screen list. Add `?view=phone` to the URL, or use the button in the panel to go back to the browser version.
+- **Phones:** always the native mobile layout with the bottom tab bar.
+- **Opening intro:** the caravan sting (`assets/video/`) plays once per browser session as the loading screen, landscape on wide screens and vertical on phones. It starts muted (browsers block autoplaying sound) with "Sound on" and "Skip intro" buttons and a progress bar. Escape skips it, and it is replaced by a still under reduced-motion settings. Replay it from Me → Play the intro, or from the landing page.
+
 Plain HTML, CSS and JavaScript. No build step, no backend: all data is sample data in `assets/js/data.js`, and progress is kept in the browser's local storage (Profile → Reset demo clears it).
 
 ## Files

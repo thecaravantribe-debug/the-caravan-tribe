@@ -40,6 +40,7 @@ window.TCT = window.TCT || {};
     rupee: '<path d="M6 4h12M6 9h12M6 4h3a5 5 0 0 1 0 10H6l8 7"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    device: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
     phone: '<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
     caravan: '<path d="M2 16V8a2 2 0 0 1 2-2h12a5 5 0 0 1 5 5v5z"/><path d="M21 16h1M6 10h4v3H6zM13 10h3v6"/><circle cx="8" cy="17" r="2"/>',
     land: '<path d="M2 20h20"/><path d="M4 20 9 11l4 6 3-4 4 7"/><circle cx="17" cy="6" r="2"/>',

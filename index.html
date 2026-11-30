@@ -15,7 +15,11 @@
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body data-app="t">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <script>
+    // View: "web" (browser layout) by default on wide screens; "phone" shows the device preview with the showcase panel.
+    (function () { var v = 'web'; try { v = localStorage.getItem('tct-view') || 'web'; } catch (e) {} if (/[?&]view=phone/.test(location.search)) v = 'phone'; if (/[?&]view=web/.test(location.search)) v = 'web'; document.body.classList.add(v === 'phone' ? 'phone-view' : 'web'); })();
+  </script>
+  <svg width="0" height="0" style="position:absolute;color:var(--hairline)" aria-hidden="true" focusable="false">
     <defs>
       <filter id="tct-grain" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="n"/>
@@ -74,17 +78,27 @@
           <a href="#p-plans" data-jump="p/plans">Plans</a>
         </div>
       </nav>
+      <button class="btn secondary block" data-view="web">Open the browser version</button>
       <p class="show-fine">Design direction "Padav": a six-ink field journal on a clean booking engine. Deodar &amp; Clay palette, Fraunces + Figtree. Clickable prototype with sample data; illustrations stand in for verified host photos.</p>
     </aside>
 
     <div class="device" aria-label="App preview">
       <div class="device-notch" aria-hidden="true"></div>
       <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▲ ● ▮</span></div>
+      <header id="topnav" class="topnav" aria-label="Site"></header>
       <main id="screen" class="screen"></main>
       <div id="dock" class="dock" hidden></div>
       <nav id="tabbar" class="tabbar" aria-label="App"></nav>
       <div id="overlay" class="overlay" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="splash" class="splash" hidden>
+        <video id="splash-video" muted playsinline preload="auto" aria-label="The Caravan Tribe intro: a motorhome drives through the Himalaya to a padav"></video>
+        <div class="splash-ui">
+          <button class="splash-btn" data-splash="sound" aria-label="Turn sound on">Sound on</button>
+          <button class="splash-btn" data-splash="skip">Skip intro</button>
+        </div>
+        <div class="splash-bar" aria-hidden="true"><span></span></div>
+      </div>
     </div>
   </div>
 

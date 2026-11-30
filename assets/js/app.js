@@ -122,7 +122,7 @@
         <p>Rent a caravan, book a padav (a halt for the night) with power and water, or follow a route across India.</p>
         <button class="btn primary block" data-go="t/login">I'm travelling</button>
         <button class="btn secondary block" data-go="p/role">I own a caravan or land</button>
-        <p class="fine">A Raw Expeditions company</p>
+        <p class="fine">A Raw Expeditions company · <button class="link inline" data-action="intro">Watch the intro</button></p>
       </div>
     </div>` });
 
@@ -723,6 +723,7 @@
           <li><button data-toast="Two-step sign-in is on">${I('lock', 20)}<span>Privacy & security<small>Two-step sign-in on · download or delete my data</small></span>${I('chevron', 18)}</button></li>
           <li><button data-go="p/role">${I('switch', 20)}<span>Switch to the Partner app<small>List a caravan or open your land</small></span>${I('chevron', 18)}</button></li>
           <li><button data-action="theme">${I('settings', 20)}<span>Display mode<small>${({ night: 'Campfire night', stars: 'Star-gazing (red only)' })[document.documentElement.dataset.theme] || 'Day'} · tap to change</small></span>${I('chevron', 18)}</button></li>
+          <li><button data-action="intro">${I('caravan', 20)}<span>Play the intro<small>The opening film</small></span>${I('chevron', 18)}</button></li>
           <li><button data-action="reset">${I('close', 20)}<span>Reset demo<small>Clears trips, reviews and requests</small></span>${I('chevron', 18)}</button></li>
         </ul>
 
@@ -964,6 +965,7 @@
     screen.classList.toggle('has-nav', !!out.nav);
     $('#tabbar').innerHTML = out.nav ? NAV[app].map(([k, l, ic, to]) => `<button data-go="${to}" class="${out.nav === k ? 'on' : ''}" aria-current="${out.nav === k ? 'page' : 'false'}">${I(ic, 22)}<span>${l}</span></button>`).join('') : '';
     $('#tabbar').hidden = !out.nav;
+    renderTopnav(app, key);
     screen.scrollTop = keepScroll ? y : 0;
     $('.device').classList.toggle('scrolled', screen.scrollTop > 8);
     lastKey = key;
@@ -990,6 +992,52 @@
     if (st.toast) { toast(st.toast); st.toast = ''; }
   }
 
+  // ---------- browser (web) layout: top navigation ----------
+  const isWeb = () => document.body.classList.contains('web') && innerWidth > 900;
+  function renderTopnav(app, key) {
+    const nav = $('#topnav'); if (!nav) return;
+    const links = app === 'p'
+      ? [['Home', 'p/home', ['p/home']], ['Requests', 'p/requests', ['p/requests']], ['Listings', 'p/listings', ['p/listings', 'p/caravan', 'p/land', 'p/role', 'p/submitted']], ['Plans', 'p/plans', ['p/plans']]]
+      : [['Explore', 't/explore', ['t/explore', 't/caravan', 't/park', 't/route', 't/compare', 't/view', 't/quiz']], ['Map', 't/map', ['t/map']], ['Route builder', 't/builder', ['t/builder']], ['Trips', 't/trips', ['t/trips', 't/review', 't/book', 't/checkout', 't/confirmed']]];
+    nav.innerHTML = `<div class="topnav-in">
+      <button class="topnav-logo" data-go="${app === 'p' ? 'p/home' : 't/explore'}" aria-label="The Caravan Tribe home">${TCT.logo(34)}${app === 'p' ? '<span class="pill">Partner</span>' : ''}</button>
+      <nav class="topnav-links" aria-label="Main">${links.map(([l, to, ks]) => `<button data-go="${to}" class="${ks.includes(key) ? 'on' : ''}" aria-current="${ks.includes(key) ? 'page' : 'false'}">${l}</button>`).join('')}</nav>
+      <div class="topnav-right">
+        ${app === 'p' ? `<button class="btn ghost" data-go="t/explore">Switch to travelling</button>` : `<button class="btn ghost" data-go="p/role">List your caravan or land</button><button class="icon-btn" data-go="t/support" aria-label="Help and support">${I('help', 22)}</button>`}
+        <button class="icon-btn" data-view="phone" aria-label="Switch to phone preview" title="Phone preview">${I('device', 20)}</button>
+        ${app === 't' ? (st.signedIn ? `<button class="topnav-me${key === 't/me' ? ' on' : ''}" data-go="t/me" aria-label="Your dashboard"><span class="avatar sm">AK</span></button>` : `<button class="btn primary" data-go="t/login">Sign in</button>`) : `<span class="avatar sm">TN</span>`}
+      </div></div>`;
+  }
+
+  // ---------- opening intro (the caravan sting) ----------
+  function showIntro(force) {
+    const sp = $('#splash'), v = $('#splash-video');
+    if (!sp || !v) return;
+    let seen = false; try { seen = sessionStorage.getItem('tct-intro') === '1'; } catch (e) { }
+    if (seen && !force) return;
+    try { sessionStorage.setItem('tct-intro', '1'); } catch (e) { }
+    const dev = $('.device'), land = dev.clientWidth > dev.clientHeight;
+    const base = 'assets/video/intro_' + (land ? '16x9' : '9x16');
+    v.poster = base + '.jpg'; v.src = base + '.mp4'; v.muted = true;
+    const btn = sp.querySelector('[data-splash="sound"]'); btn.textContent = 'Sound on'; btn.setAttribute('aria-label', 'Turn sound on');
+    sp.hidden = false; sp.classList.remove('out'); sp.classList.toggle('land', land);
+    const bar = sp.querySelector('.splash-bar span'); bar.style.width = '0%';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    clearTimeout(showIntro.t);
+    if (reduce) { showIntro.t = setTimeout(hideIntro, 1800); return; }
+    v.ontimeupdate = () => { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100).toFixed(1) + '%'; };
+    v.onended = () => { showIntro.t = setTimeout(hideIntro, 500); };
+    v.onerror = () => { showIntro.t = setTimeout(hideIntro, 1500); };
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => { showIntro.t = setTimeout(hideIntro, 2000); });
+    showIntro.t = setTimeout(hideIntro, 11000); // safety net
+    v.onplaying = () => { clearTimeout(showIntro.t); showIntro.t = setTimeout(hideIntro, 11000); };
+  }
+  function hideIntro() {
+    const sp = $('#splash'), v = $('#splash-video'); if (!sp || sp.hidden) return;
+    clearTimeout(showIntro.t); sp.classList.add('out');
+    setTimeout(() => { sp.hidden = true; try { v.pause(); } catch (e) { } }, 450);
+  }
+
   function placeTour(sel) {
     const target = $(sel, $('#screen')), dev = $('.device'), ring = $('[data-ring]'), card = $('[data-tour-card]');
     if (!target || !ring) return;
@@ -1000,6 +1048,7 @@
     Object.assign(ring.style, { top: top - 6 + 'px', left: left - 6 + 'px', width: w + 12 + 'px', height: hh + 12 + 'px' });
     const below = top + hh + 200 < dev.offsetHeight;
     card.style.top = (below ? top + hh + 18 : Math.max(60, top - 200)) + 'px';
+    if (isWeb()) { card.style.left = Math.max(24, Math.min(left, dev.offsetWidth - 404)) + 'px'; } else { card.style.left = ''; }
   }
 
   function bindStage() {
@@ -1034,6 +1083,9 @@
     const el = e.target.closest('button, [data-go], [data-jump], [data-close]');
     if (!el) return;
     const d = el.dataset;
+    if (d.view) { try { localStorage.setItem('tct-view', d.view); } catch (err) { } document.body.classList.toggle('web', d.view === 'web'); document.body.classList.toggle('phone-view', d.view === 'phone'); render(); return; }
+    if (d.splash === 'skip') { hideIntro(); return; }
+    if (d.splash === 'sound') { const v = $('#splash-video'); v.muted = !v.muted; if (!v.muted) { v.play(); } el.textContent = v.muted ? 'Sound on' : 'Sound off'; el.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); return; }
     if ('close' in d) { if ('sosReset' in d) st.sosSent = false; st.overlay = ''; save(); render(); return; }
     if (d.save) { e.stopPropagation(); st.saved[d.save] = !st.saved[d.save]; save(); toast(st.saved[d.save] ? 'Saved to your list' : 'Removed from saved'); render(); return; }
     if (d.cmp) {
@@ -1102,6 +1154,7 @@
 
   document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="link"][data-go]')) { e.preventDefault(); go(e.target.dataset.go); }
+    if (e.key === 'Escape' && !$('#splash').hidden) { hideIntro(); return; }
     if (e.key === 'Escape' && st.overlay) { st.overlay = ''; render(); }
     if (lastKey === 't/view' && st.view.tab === 'out' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input, textarea')) { st.view.rot += e.key === 'ArrowLeft' ? -20 : 20; const box = $('[data-box]'); if (box) box.style.transform = `rotateX(-14deg) rotateY(${st.view.rot}deg)`; }
   });
@@ -1163,6 +1216,7 @@
     if (a === 'role') { st.onb.role = d.role; st.onb.photos = 0; save(); go('p/' + d.role + '/1'); }
     if (a === 'photo') { st.onb.photos = Math.min(6, st.onb.photos + 1); save(); render(); }
     if (a === 'partner-home') { st.partnerIn = true; save(); go('p/home'); }
+    if (a === 'intro') { showIntro(true); return; }
     if (a === 'quiz-again') { st.quiz = { step: 0, a: [] }; save(); render(); }
     if (a === 'theme') { const cur = document.documentElement.dataset.theme; const n = cur === 'night' ? 'stars' : cur === 'stars' ? 'day' : 'night'; document.documentElement.dataset.theme = n; try { localStorage.setItem('tct-theme', n); } catch (e) { } render(); }
     if (a === 'reset') { st = fresh(); save(); toast('Demo reset'); go('t/welcome'); }
@@ -1171,5 +1225,7 @@
   $('#screen').addEventListener('scroll', e => $('.device').classList.toggle('scrolled', e.target.scrollTop > 8), { passive: true });
   try { let th = localStorage.getItem('tct-theme'); if (th === 'kraft') th = 'day'; if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   window.addEventListener('hashchange', render);
+  window.addEventListener('resize', () => { clearTimeout(render.rz); render.rz = setTimeout(render, 150); });
   render();
+  showIntro(false);
 })();
