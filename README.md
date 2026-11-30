@@ -5,6 +5,17 @@ Clickable prototype of The Caravan Tribe, the caravan marketplace from Raw Exped
 - **Traveller app** — sign in with OTP, explore caravans / parks / Tribe Routes, a navigator's-chart map of parks, caravan and park details, dates and guests, review and pay, booking confirmation, trips and profile.
 - **Partner app** — choose how to join (caravan owner or land/park owner), three-step listing flows that mirror the Notion signup forms, review status, dashboard, booking requests (accept / decline), listings and subscription plans.
 
+## Design direction: "Padav"
+
+*A six-ink field journal on a clean booking engine.* From the research report *Caravan Tribe design direction* (Nov 2026).
+
+- **Palette — Deodar & Clay** (`assets/css/padav.css`): parchment `#F6F1E7`, forest text `#1F2A24`, deodar `#2F5D46`, ember `#A84E2A` (the only saturated colour, used once per screen for the commit action), turmeric `#C9962B` (fills only), Kangra indigo `#2B3A67` (trust block, sky bands). Modes: Day, Campfire night, Star-gazing (red only). Text pairs meet WCAG AA, most AAA.
+- **Type:** Fraunces (headlines, one per screen) + Figtree (UI and body) + Mukta (Devanagari), self-hosted from Fontsource under the OFL.
+- **Illustration:** six inks only, stepped bokashi skies, slight print misregistration, SVG paper grain. Illustrations stand in for platform-shot, dated host photos, which replace them at launch.
+- **Map glyphs:** square courtyard "padav" for parks, 8-tick survey compass, dashed (never dotted) routes, contour-line backgrounds.
+- **Booking patterns:** all-in totals on every card and the sticky bar, refundable deposit shown separately, indigo trust block, WhatsApp host and live walkaround, tiered cancellation with a refund timeline, add-ons unticked with neutral wording, UPI apps first with card/EMI/part-payment fallbacks, no fake urgency or viewer counts, "Find my caravan" guided choice, padav code on park pages.
+- **Motion:** 280 ms enter with emphasized-decelerate, one signature moment (van drives to the padav on confirmation), all off under reduced motion.
+
 ## Platform requirements coverage
 
 Built against *Caravan Tribe Platform Requirements* (customer front-end, customer dashboard, touring guide).
@@ -35,7 +46,8 @@ Plain HTML, CSS and JavaScript. No build step, no backend: all data is sample da
 - `assets/js/data.js` — caravans, parks, routes, partner requests, plans and fees. Edit this to change what the app shows.
 - `assets/js/art.js` — icons and the illustrated scenes and caravans (SVG, no photos).
 - `assets/js/app.js` — screens and navigation.
-- `assets/css/tokens.css` — Raw Expeditions design tokens (same file as the RAW site).
+- `assets/css/padav.css` — Padav design tokens (colours, modes, radii, easing).
+- `assets/css/fonts.css` — self-hosted Fraunces, Figtree, Mukta.
 - `assets/css/app.css` — app styles.
 
 ## Run it

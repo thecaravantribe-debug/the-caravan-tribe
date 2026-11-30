@@ -93,32 +93,33 @@ window.TCT = window.TCT || {};
     return d + ' L' + w + ' ' + h + 'Z';
   }
 
+  // Six-ink palettes: deodar, forest, ember, turmeric, parchment, Kangra indigo (plus flat tints for stepped bokashi skies).
   const PAL = {
-    mountain: { sky: ['#e9d3a3', '#d8b47a'], sun: '#f6ecd6', far: '#9a8a6a', mid: '#5c5728', near: '#363a07', ground: '#2b2e06' },
-    desert: { sky: ['#f0d5a0', '#df9f5e'], sun: '#fbe7c0', far: '#d49559', mid: '#b5703a', near: '#8f3a14', ground: '#6e2c0f' },
-    coast: { sky: ['#e6d8b0', '#c9b98a'], sun: '#f6ecd6', far: '#7b8f7f', mid: '#4f6d63', near: '#2f4a44', ground: '#d9c08a' },
-    forest: { sky: ['#e2cfa0', '#bfa274'], sun: '#f6ecd6', far: '#7b7748', mid: '#4f5320', near: '#2f3209', ground: '#26280a' },
-    salt: { sky: ['#ead9b3', '#cdb98d'], sun: '#fff7e4', far: '#b9a989', mid: '#d9cfbb', near: '#efe8da', ground: '#f6f1e6' }
+    mountain: { sky: ['#7C87A8', '#A3AABF', '#C9CCD2', '#E8E4DA'], sun: '#F6F1E7', far: '#55628A', mid: '#2F5D46', near: '#1F2A24', snow: '#F6F1E7' },
+    desert: { sky: ['#C77A4E', '#D8995A', '#E5B66E', '#F0D9A8'], sun: '#F6F1E7', far: '#C9962B', mid: '#A84E2A', near: '#6E3219' },
+    coast: { sky: ['#A9B3C6', '#C6CBD2', '#E0DED6', '#F6F1E7'], sun: '#F6F1E7', far: '#55628A', mid: '#2B3A67', near: '#1F2A24', ground: '#E5C98F' },
+    forest: { sky: ['#D9B567', '#E5C989', '#EEDCB0', '#F6F1E7'], sun: '#A84E2A', far: '#6F8A6A', mid: '#2F5D46', near: '#1F2A24', ground: '#1F2A24' },
+    salt: { sky: ['#8E95AE', '#B6B9C3', '#DAD8D0', '#F2EEE5'], sun: '#F6F1E7', far: '#55628A', mid: '#C9C2B2', near: '#F6F1E7', ground: '#F6F1E7' }
   };
 
   function vehicle(body, x, y, sc, col) {
-    const c = col || '#1c1a12';
-    const w = '#f6ecd6';
+    const c = col || '#1F2A24';
+    const w = '#F6F1E7';
     let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')">';
     if (body === 'trailer') {
       g += '<path d="M10 0h70a18 18 0 0 1 18 18v22H4V6a6 6 0 0 1 6-6z" fill="' + w + '" stroke="' + c + '" stroke-width="3"/>' +
-        '<path d="M4 26h94" stroke="' + c + '" stroke-width="3"/><rect x="16" y="8" width="22" height="12" rx="2" fill="' + c + '"/>' +
+        '<path d="M4 26h94" stroke="' + c + '" stroke-width="3"/><path d="M4 30h94" stroke="#2B3A67" stroke-width="4"/><rect x="16" y="8" width="22" height="12" rx="2" fill="' + c + '"/>' +
         '<rect x="60" y="8" width="14" height="28" fill="none" stroke="' + c + '" stroke-width="3"/>' +
         '<path d="M98 34h20" stroke="' + c + '" stroke-width="3"/><circle cx="44" cy="42" r="7" fill="' + c + '"/>';
     } else if (body === 'campervan') {
       g += '<path d="M6 6a6 6 0 0 1 6-6h58l20 18v24H6z" fill="' + w + '" stroke="' + c + '" stroke-width="3"/>' +
-        '<path d="M6 24h84" stroke="' + c + '" stroke-width="3"/><path d="M72 3l15 14H72z" fill="' + c + '"/>' +
+        '<path d="M6 24h84" stroke="' + c + '" stroke-width="3"/><path d="M6 28h84" stroke="#A84E2A" stroke-width="4"/><path d="M72 3l15 14H72z" fill="' + c + '"/>' +
         '<rect x="16" y="7" width="18" height="11" rx="2" fill="' + c + '"/><rect x="40" y="7" width="18" height="11" rx="2" fill="' + c + '"/>' +
         '<path d="M14 -4h44" stroke="' + c + '" stroke-width="3"/>' +
         '<circle cx="22" cy="44" r="7" fill="' + c + '"/><circle cx="74" cy="44" r="7" fill="' + c + '"/>';
     } else {
       g += '<path d="M4 0h86a8 8 0 0 1 8 8v8l14 8v18H4z" fill="' + w + '" stroke="' + c + '" stroke-width="3"/>' +
-        '<path d="M4 28h108" stroke="' + c + '" stroke-width="3"/><path d="M98 16h8l6 6v4H98z" fill="' + c + '"/>' +
+        '<path d="M4 28h108" stroke="' + c + '" stroke-width="3"/><path d="M4 32h108" stroke="#2F5D46" stroke-width="4"/><path d="M98 16h8l6 6v4H98z" fill="' + c + '"/>' +
         '<rect x="14" y="7" width="20" height="12" rx="2" fill="' + c + '"/><rect x="40" y="7" width="20" height="12" rx="2" fill="' + c + '"/>' +
         '<rect x="70" y="7" width="12" height="26" fill="none" stroke="' + c + '" stroke-width="3"/>' +
         '<circle cx="24" cy="44" r="7" fill="' + c + '"/><circle cx="90" cy="44" r="7" fill="' + c + '"/>';
@@ -132,16 +133,22 @@ window.TCT = window.TCT || {};
     const p = PAL[kind] || PAL.mountain;
     const r = rng(seed + kind);
     const id = 'g' + Math.floor(r() * 1e9);
-    let s = '<svg class="scene" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + (o.label || 'Illustration') + '">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p.sky[0] + '"/><stop offset="1" stop-color="' + p.sky[1] + '"/></linearGradient></defs>' +
-      '<rect width="' + W + '" height="' + H + '" fill="url(#' + id + ')"/>';
-    const sx = 60 + r() * 280, sy = H * (0.18 + r() * 0.12);
-    s += '<circle cx="' + sx.toFixed(0) + '" cy="' + sy.toFixed(0) + '" r="' + (H * 0.11).toFixed(0) + '" fill="' + p.sun + '" opacity=".9"/>';
+    let s = '<svg class="scene" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + (o.label || 'Illustration') + '">';
+    // stepped bokashi sky: flat bands, like woodblock horizons and six-ink silkscreen posters
+    const bands = p.sky.length, bandH = H * 0.66 / bands;
+    s += '<rect width="' + W + '" height="' + H + '" fill="' + p.sky[bands - 1] + '"/>';
+    for (let i = 0; i < bands - 1; i++) s += '<rect y="' + (i * bandH).toFixed(1) + '" width="' + W + '" height="' + (bandH + 1).toFixed(1) + '" fill="' + p.sky[i] + '"/>';
+    const sx = 60 + r() * 280, sy = H * (0.2 + r() * 0.1);
+    s += '<circle cx="' + sx.toFixed(0) + '" cy="' + sy.toFixed(0) + '" r="' + (H * 0.1).toFixed(0) + '" fill="' + p.sun + '"/>';
+    void id;
 
     if (kind === 'mountain') {
-      s += '<path d="' + ridge(r, H * 0.42, H * 0.22, 9, W, H) + '" fill="' + p.far + '"/>';
-      // snow caps
-      s += '<path d="' + ridge(r, H * 0.55, H * 0.2, 7, W, H) + '" fill="' + p.mid + '"/>';
+      const far = ridge(r, H * 0.42, H * 0.22, 9, W, H);
+      s += '<path d="' + far + '" fill="' + p.far + '"/>';
+      s += '<path d="' + far + '" fill="' + p.snow + '" opacity=".9" clip-path="inset(0 0 ' + (H * 0.68).toFixed(0) + 'px 0)"/>';
+      const mid = ridge(r, H * 0.55, H * 0.2, 7, W, H);
+      s += '<path d="' + mid + '" fill="#A84E2A" opacity=".22" transform="translate(2 -1.5)"/>'; // print misregistration
+      s += '<path d="' + mid + '" fill="' + p.mid + '"/>';
       s += '<path d="' + ridge(r, H * 0.72, H * 0.12, 12, W, H) + '" fill="' + p.near + '"/>';
     } else if (kind === 'desert') {
       s += '<path d="M0 ' + H * 0.6 + ' Q100 ' + H * 0.45 + ' 210 ' + H * 0.58 + ' T400 ' + H * 0.52 + ' V' + H + ' H0Z" fill="' + p.far + '"/>';
@@ -160,7 +167,9 @@ window.TCT = window.TCT || {};
         s += '<path d="M' + (px + 6) + ' ' + H * 0.42 + ' Q' + ((px + 6 + ex) / 2) + ' ' + (H * 0.42 - 16) + ' ' + ex.toFixed(0) + ' ' + ey.toFixed(0) + '" stroke="' + p.near + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
       }
     } else if (kind === 'forest') {
-      s += '<path d="' + ridge(r, H * 0.5, H * 0.12, 8, W, H) + '" fill="' + p.far + '"/>';
+      const fr = ridge(r, H * 0.5, H * 0.12, 8, W, H);
+      s += '<path d="' + fr + '" fill="#2B3A67" opacity=".18" transform="translate(2 -1.5)"/>';
+      s += '<path d="' + fr + '" fill="' + p.far + '"/>';
       for (let i = 0; i < 22; i++) {
         const x = r() * W, hh = H * (0.18 + r() * 0.16), base = H * (0.7 + r() * 0.08);
         s += '<path d="M' + x.toFixed(0) + ' ' + (base - hh).toFixed(0) + ' L' + (x - hh * 0.28).toFixed(0) + ' ' + base.toFixed(0) + ' H' + (x + hh * 0.28).toFixed(0) + 'Z" fill="' + (i % 3 ? p.mid : p.near) + '"/>';
@@ -169,24 +178,27 @@ window.TCT = window.TCT || {};
     } else if (kind === 'salt') {
       s += '<path d="' + ridge(r, H * 0.6, H * 0.05, 10, W, H) + '" fill="' + p.far + '"/>';
       s += '<rect y="' + H * 0.64 + '" width="' + W + '" height="' + H * 0.36 + '" fill="' + p.near + '"/>';
+      s += '<rect y="' + H * 0.64 + '" width="' + W + '" height="2" fill="#2B3A67" opacity=".35"/>';
       for (let i = 0; i < 9; i++) s += '<path d="M' + (r() * W).toFixed(0) + ' ' + (H * (0.7 + r() * 0.25)).toFixed(0) + ' l' + (20 + r() * 40).toFixed(0) + ' ' + (r() * 12 - 6).toFixed(0) + '" stroke="' + p.far + '" stroke-width="1.5"/>';
     }
 
     if (o.vehicle) {
       const ground = kind === 'salt' ? H * 0.74 : kind === 'coast' ? H * 0.8 : H * 0.8;
-      s += vehicle(o.vehicle, W * 0.3, ground - 46, 1.15, kind === 'salt' ? '#3c342d' : '#1c1a12');
+      s += vehicle(o.vehicle, W * 0.3, ground - 46, 1.15, '#1F2A24');
     }
     if (o.tribe) {
       // campfire + tents for the welcome scene
       s += '<g transform="translate(70 ' + (H * 0.8) + ')"><path d="M0 0 18-34 36 0z" fill="#f6ecd6" stroke="#1c1a12" stroke-width="3"/><path d="M18-34v34" stroke="#1c1a12" stroke-width="2"/></g>';
-      s += '<g transform="translate(300 ' + (H * 0.84) + ')"><path d="M-8 0 0-18 8 0z" fill="#c85a1e"/><path d="M-4 0 0-10 4 0z" fill="#f6c25a"/><path d="M-12 2h24" stroke="#1c1a12" stroke-width="3"/></g>';
+      s += '<g transform="translate(300 ' + (H * 0.84) + ')"><path d="M-8 0 0-18 8 0z" fill="#A84E2A"/><path d="M-4 0 0-10 4 0z" fill="#C9962B"/><path d="M-12 2h24" stroke="#1F2A24" stroke-width="3"/></g>';
     }
+    // paper grain (shared filter defined once in the page)
+    s += '<rect width="' + W + '" height="' + H + '" filter="url(#tct-grain)" opacity=".5" style="mix-blend-mode:multiply"/>';
     return s + '</svg>';
   };
 
   // Faces for the 360° box model: side (both sides), front, back and roof.
   TCT.faces = function (body) {
-    const c = '#1c1a12', w = '#f6ecd6', acc = '#363a07';
+    const c = '#1F2A24', w = '#F6F1E7', acc = '#2F5D46';
     const side = flip => '<svg viewBox="-4 -10 124 64" preserveAspectRatio="none"><g transform="' + (flip ? 'translate(116 0) scale(-1 1)' : '') + '">' + vehicle(body, 0, 0, 1, c) + '<path d="M6 30h' + (body === 'campervan' ? 84 : 100) + '" stroke="' + acc + '" stroke-width="4"/></g></svg>';
     const front = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="3" y="3" width="94" height="94" rx="8" fill="' + w + '" stroke="' + c + '" stroke-width="4"/>' +
       (body === 'trailer' ? '<path d="M50 70v28" stroke="' + c + '" stroke-width="5"/><rect x="20" y="16" width="60" height="26" rx="3" fill="' + c + '"/>'
@@ -197,13 +209,24 @@ window.TCT = window.TCT || {};
     return { left: side(false), right: side(true), front, back, roof };
   };
 
+  // Map glyphs: square courtyard "padav" for parks; 8-tick survey compass ring.
+  TCT.padav = function (size) {
+    const z = size || 22;
+    return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/><rect x="8" y="8" width="8" height="8" fill="var(--surface-raised)"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5" stroke="var(--surface-raised)" stroke-width="1.6"/></svg>';
+  };
+  TCT.compassRing = function (size) {
+    const z = size || 48; let t = '';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r1 = i % 2 ? 17 : 14, x1 = 24 + Math.sin(a) * r1, y1 = 24 - Math.cos(a) * r1, x2 = 24 + Math.sin(a) * 21, y2 = 24 - Math.cos(a) * 21; t += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>'; }
+    return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="21"/>' + t + '<path d="M24 9 27 24 24 39 21 24z" fill="currentColor" stroke="none" opacity=".85"/><text x="24" y="7.5" font-size="6" text-anchor="middle" fill="currentColor" stroke="none" font-family="Figtree">N</text></svg>';
+  };
+
   TCT.logo = function (size, light) {
-    const c = light ? '#f6ecd6' : 'var(--primary)';
+    const c = light ? 'var(--cream)' : 'var(--primary)';
     const s = size || 28;
     return '<span class="logo" style="color:' + c + '">' +
       '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
       '<path d="M10 30 18 18l5 7 4-5 11 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="M12 33h17a5 5 0 0 1 5 5v0H12z" fill="currentColor"/><circle cx="17" cy="38.5" r="2.2" fill="' + (light ? '#363a07' : 'var(--surface-raised)') + '"/><path d="M34 37h5" stroke="currentColor" stroke-width="2.5"/></svg>' +
+      '<path d="M12 33h17a5 5 0 0 1 5 5v0H12z" fill="currentColor"/><circle cx="17" cy="38.5" r="2.2" fill="' + (light ? 'var(--olive-900)' : 'var(--surface-raised)') + '"/><path d="M34 37h5" stroke="currentColor" stroke-width="2.5"/></svg>' +
       '<span class="logo-word"><small>The</small>Caravan Tribe</span></span>';
   };
 })();

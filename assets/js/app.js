@@ -15,7 +15,7 @@
     requests: JSON.parse(JSON.stringify(D.partner.requests)),
     onb: { role: 'caravan', iam: 'Individual owner', types: ['Campervan'], sleeps: '4', count: 1, use: ['Self drive'], rate: 6500, docs: {}, photos: 0,
       place: 'Private land', loc: '', spots: 4, have: ['Fresh water', 'Toilets'], size: '' },
-    plan: 'basic', phone: '98765 43210', signedIn: false, partnerIn: false, toast: '',
+    plan: 'basic', phone: '98765 43210', signedIn: false, partnerIn: false, toast: '', cancel: 'standard', addons: [], upi: 'PhonePe', quiz: { step: 0, a: [] },
     q: '', f: { region: 'All India', near: false, cal: 'Exact dates', sleeps: 1, price: 20000, amen: [], rating: 0 },
     compare: [], overlay: '', tour: 0, toured: false, view: { id: '', tab: 'out', rot: -30, spot: 0 }, spinning: false,
     route: { from: 'Manali', stops: [['bir-meadow', 2], ['chandratal', 2]], caravan: 'spiti-nomad' },
@@ -36,7 +36,9 @@
   const chip = (label, on, attrs) => `<button class="chip${on ? ' on' : ''}" ${attrs || ''}>${on ? I('check', 14) : ''}${esc(label)}</button>`;
   const nights = b => (b.end && b.start ? b.end - b.start : 0);
 
-  function quote(b) {
+  // [id, label, price, caravan-only, per-night]
+  const ADDONS = [['kit', 'Camping kit: chairs, table, stove', 800, false, false], ['bedding', 'Bedding and towels', 600, true, false], ['cover', 'Extra damage cover (₹5,00,000 limit)', 450, true, true]];
+  function quote(b, opts) {
     const n = nights(b) || 1;
     const lines = [];
     if (b.kind === 'caravan') {
@@ -52,11 +54,24 @@
       const p = byId(D.parks, b.id);
       lines.push([`${p.name} pitch · ${n} night${n > 1 ? 's' : ''} × ${inr(p.rate)}`, p.rate * n]);
     }
+    const stay = lines.reduce((a, l) => a + l[1], 0);
+    if (opts && opts.checkout) {
+      if (st.cancel === 'flex') lines.push(['Flexible cancellation (+8%)', stay * 0.08]);
+      if (st.cancel === 'nonref') lines.push(['Non-refundable saving (−10%)', -stay * 0.10]);
+      ADDONS.filter(x => st.addons.includes(x[0]) && (b.kind === 'caravan' || !x[3])).forEach(x => lines.push([x[1] + (x[4] ? ` · ${n} night${n > 1 ? 's' : ''}` : ''), x[2] * (x[4] ? n : 1)]));
+    }
     const sub = lines.reduce((a, l) => a + l[1], 0);
-    const fee = sub * D.fees.service, gst = fee * D.fees.gst;
+    const fee = stay * D.fees.service, gst = fee * D.fees.gst;
     lines.push(['Tribe service fee (7%)', fee]);
     lines.push(['GST on service fee (18%)', gst]);
     return { lines, total: sub + fee + gst, n };
+  }
+
+  // All-in price for a card: rental + Tribe fee + GST for the selected dates (no surprises later).
+  function allIn(kind, it) {
+    const b = st.booking, n = Math.max(1, (b.end || b.start + 4) - b.start);
+    const q = quote({ kind, id: it.id, start: b.start, end: b.start + n, mode: 'Self drive' });
+    return `<div class="allin"><b>${inr(q.total)} <small>total</small></b><small>${n} night${n > 1 ? 's' : ''}, ${b.start}–${b.start + n} Dec · incl. fees and GST</small></div>`;
   }
 
   // ---------- cards ----------
@@ -70,7 +85,7 @@
         <h3>${c.name}</h3>
         <p class="meta">${I('bed', 15)} Sleeps ${c.sleeps} · ${c.use.join(' or ')}${km != null ? ` · ${km < 5 ? 'right here' : km + ' km away'}` : ''}</p>
         <p class="avail"><i></i>${(c.booked || []).includes(st.booking.start) ? `Booked ${st.booking.start} Dec · next free ${nextFree(c)} Dec` : `Free from ${st.booking.start} Dec`}</p>
-        <div class="row between card-foot"><p class="price">${inr(c.rate)} <small>/ night</small></p>
+        <div class="row between card-foot">${allIn('caravan', c)}
           <button class="cmp-btn${st.compare.includes(c.id) ? ' on' : ''}" data-cmp="${c.id}" aria-pressed="${st.compare.includes(c.id)}">${st.compare.includes(c.id) ? I('check', 14) : I('plus', 14)} Compare</button></div>
       </div>
     </article>`;
@@ -82,7 +97,7 @@
         <div class="row between"><p class="eyebrow">${p.place.split(',').slice(-1)[0].trim()}</p>${stars(p.rating, p.reviews)}</div>
         <h3>${p.name}</h3>
         <p class="amen-row">${p.amenities.slice(0, 6).map(a => `<span title="${a}">${I(D.amenityIcon[a], 16)}</span>`).join('')}${p.amenities.length > 6 ? `<span class="muted">+${p.amenities.length - 6}</span>` : ''}</p>
-        <p class="price">${inr(p.rate)} <small>/ pitch / night</small>${km != null ? `<small class="km"> · ${km < 5 ? 'right here' : km + ' km away'}</small>` : ''}</p>
+        ${allIn('park', p)}${km != null ? `<small class="km">${km < 5 ? 'Right here' : km + ' km away'}</small>` : ''}
       </div>
     </article>`;
   const routeCard = r => `
@@ -103,8 +118,8 @@
       <div class="welcome-art">${S('mountain', 'welcome', { vehicle: 'motorhome', tribe: true, h: 420, label: 'A caravan parked in the mountains' })}</div>
       <div class="welcome-copy">
         ${TCT.logo(36)}
-        <h2>Find your road.<br>Park anywhere.</h2>
-        <p>Rent a caravan, book a park with power and water, or follow a Tribe Route across India, all in one app.</p>
+        <h2>Pull over somewhere <em>wild.</em></h2>
+        <p>Rent a caravan, book a padav (a halt for the night) with power and water, or follow a route across India.</p>
         <button class="btn primary block" data-go="t/login">I'm travelling</button>
         <button class="btn secondary block" data-go="p/role">I own a caravan or land</button>
         <p class="fine">A Raw Expeditions company</p>
@@ -136,20 +151,22 @@
     const fc = filterCount();
     return { nav: 'explore', html: `
       <div class="explore-head">
-        <p class="eyebrow">Namaste${st.signedIn ? ', Aditi' : ''}</p><h2 class="h-display">Where to next?</h2>
-        <div class="search-row">
-          <label class="search">${I('search', 20)}<input type="search" value="${esc(st.q)}" placeholder="Spiti, Kutch, Goa, Coorg…" aria-label="Search a place" data-q></label>
-          ${tab === 'routes' ? '' : `<button class="filter-btn${fc ? ' on' : ''}" data-overlay="filters" aria-label="Filters${fc ? ', ' + fc + ' on' : ''}">${I('sliders', 22)}${fc ? `<span class="dot-count">${fc}</span>` : ''}</button>`}
-          <button class="filter-btn" data-go="t/map" aria-label="Map">${I('map', 22)}</button>
+        <div class="search-pill search">
+          ${I('search', 22)}
+          <label class="sp-main"><span class="sr">Where to?</span><input type="search" value="${esc(st.q)}" placeholder="Where to?" data-q>
+            <small>${st.booking.start}–${st.booking.end || st.booking.start + 4} Dec · ${st.booking.guests} guest${st.booking.guests > 1 ? 's' : ''}${st.f.near ? ' · near me' : ''}</small></label>
+          ${tab === 'routes' ? '' : `<button class="round filter-btn${fc ? ' on' : ''}" data-overlay="filters" aria-label="Filters${fc ? ', ' + fc + ' on' : ''}">${I('sliders', 20)}${fc ? `<span class="dot-count">${fc}</span>` : ''}</button>`}
+          <button class="round" data-go="t/map" aria-label="Map">${I('map', 20)}</button>
         </div>
         <div class="seg" role="tablist">
-          ${[['caravans', 'Caravans', 'caravan'], ['parks', 'Parks', 'land'], ['routes', 'Routes', 'route']].map(([k, l, ic]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${I(ic, 18)}${l}</button>`).join('')}
+          ${[['caravans', 'Vans', 'caravan'], ['parks', 'Parks', 'land'], ['routes', 'Routes', 'route']].map(([k, l, ic]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${I(ic, 24)}${l}</button>`).join('')}
         </div>
       </div>
       ${fc && tab !== 'routes' ? `<div class="chips scroll-x">${[st.f.near && 'Near me', st.f.region !== 'All India' && st.f.region, tab === 'caravans' && st.f.cal !== 'Exact dates' && st.f.cal, tab === 'caravans' && st.f.sleeps > 1 && st.f.sleeps + '+ guests', st.f.price < 20000 && 'Up to ' + inr(st.f.price), st.f.rating && st.f.rating + '+ rating', ...st.f.amen].filter(Boolean).map(x => `<button class="chip on" data-overlay="filters">${esc(String(x))}</button>`).join('')}<button class="chip" data-f-clear>Clear</button></div>` : ''}
-      ${tab === 'parks' ? `<div class="note">${I('compass', 18)}<p>India has very few proper caravan parks. Every park here is checked for level ground, safe access and the hookups it lists.</p></div>` : ''}
+      ${tab === 'caravans' && !fc && !q ? `<div class="pad-x"><button class="quiz-card" data-go="t/quiz">${I('compass', 26)}<div><b>First time in a caravan?</b><small>Three questions and we'll suggest one.</small></div>${I('chevron', 18)}</button></div><div style="height:14px"></div>` : ''}
+      ${tab === 'parks' ? `<div class="note">${TCT.padav(18)}<p>India has very few proper caravan parks. Every padav here is visited and checked for level ground, safe access and the hookups it lists.</p></div>` : ''}
       ${tab === 'routes' ? `<div class="note">${I('route', 18)}<p>Self-drive routes planned by <b>Raw Expeditions</b>. Caravan and parks booked together.</p></div>` : ''}
-      <div class="list">${list || `<div class="empty-card">${I('search', 28)}<p>Nothing matches. Try fewer filters.</p><button class="btn secondary" data-f-clear>Clear filters</button></div>`}</div>` };
+      <div class="list">${list || `<div class="empty-card"><svg class="contour-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#tct-contour)"/></svg>${I('search', 28)}<p>Nothing matches. Try fewer filters.</p><button class="btn secondary" data-f-clear>Clear filters</button></div>`}</div>` };
   };
 
   T.map = () => {
@@ -164,18 +181,18 @@
       let side = 'up';
       for (const k of ['up', 'right', 'down', 'left']) { const bx = spots[k](px, py); if (!boxes.some(b => hit(b, bx))) { side = k; break; } }
       boxes.push(spots[side](px, py));
-      return `<button class="pin ${side}" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%" data-go="t/park/${p.id}" aria-label="${esc(p.name)}, ${inr(p.rate)} a night"><i></i><span>${inr(p.rate)}</span></button>`;
+      return `<button class="pin ${side}" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%" data-go="t/park/${p.id}" aria-label="${esc(p.name)}, ${inr(p.rate)} a night"><span class="glyph">${TCT.padav(18)}</span><span>${inr(p.rate)}</span></button>`;
     }).join('');
     const india = [[68.4,23.6],[69.6,22.4],[70.9,20.7],[72.6,21.4],[72.8,19],[73.4,16.5],[74.1,14.8],[74.8,12.9],[75.8,11.2],[76.3,9.5],[77.5,8.1],[78.2,8.9],[79.3,10.3],[79.9,12.2],[80.3,13.1],[80.1,15.5],[82.3,16.6],[83.3,17.7],[85.1,19.3],[86.9,20.8],[87.9,22],[89,21.8],[88.6,24.3],[88.1,25.4],[89.8,25.9],[92,25],[93.5,24],[94.6,25.5],[95.2,26.9],[97.3,28.2],[95.5,29.2],[92,27.8],[88.9,27.3],[88.1,26.6],[86,26.6],[84,27.4],[81,28.7],[80.1,30.2],[79,31],[78.4,32.5],[79.3,33.2],[78,35.3],[76,35.8],[74.5,34.8],[73.9,33.2],[74.6,32.4],[75.3,32.2],[74.6,31],[73.9,29.9],[72.3,28.2],[70.8,27.8],[70.1,26.6],[70.5,25.2],[71.1,24.4],[68.8,24.2]];
     const outline = 'M' + india.map(([g, t]) => x(g).toFixed(1) + ' ' + y(t).toFixed(1)).join(' L') + 'Z';
-    return { nav: 'map', html: `${bar('Parks across India')}
+    return { nav: 'map', html: `${bar('Padavs across India')}
       <div class="chart">
         <svg class="chart-grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           ${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 10} 0V100M0 ${i * 10}H100" />`).join('')}
           <path class="land" d="${outline}"/>
         </svg>
-        <div class="compass">${I('compass', 44)}<span>N</span></div>
-        ${[['HIMALAYA', 44, 22], ['THAR', 16, 30], ['DECCAN', 40, 58], ['BAY OF', 66, 66], ['BENGAL', 68, 71], ['ARABIAN', 4, 66], ['SEA', 8, 71]].map(([t, l, tp]) => `<span class="chart-label" style="left:${l}%;top:${tp}%">${t}</span>`).join('')}
+        <div class="compass">${TCT.compassRing(52)}</div>
+        ${[['Himalaya', 50, 26], ['Thar', 8, 36], ['Deccan', 40, 58], ['Bay of', 68, 66], ['Bengal', 70, 71], ['Arabian', 4, 66], ['Sea', 8, 71]].map(([t, l, tp]) => `<span class="chart-label" style="left:${l}%;top:${tp}%">${t}</span>`).join('')}
         ${pins}
       </div>
       <div class="sheet">
@@ -190,7 +207,8 @@
       <div class="hero-media">${S(c.scene, c.id, { vehicle: c.body, h: 300, label: c.name })}
         <button class="icon-btn float left" data-back aria-label="Back">${I('back', 22)}</button>
         <button class="icon-btn float right save${st.saved[c.id] ? ' on' : ''}" data-save="${c.id}" aria-label="Save">${I('heart', 20)}</button>
-        <button class="view360" data-go="t/view/${c.id}">${I('cube', 18)} 360° view</button></div>
+        <button class="view360" data-go="t/view/${c.id}">${I('cube', 18)} 360° view</button>
+        <span class="illus-note">Illustration · verified photos at launch</span></div>
       <div class="pad detail">
         <p class="eyebrow">${c.type} · ${c.base}</p>
         <h2 class="h-display">${c.name}</h2>
@@ -202,12 +220,21 @@
           <div>${I('wheel', 20)}<b>${c.drive}</b><small>Drive</small></div>
         </div>
         <p class="lead">${c.blurb}</p>
+        <div class="trust" aria-label="Why you can trust this booking">
+          <div>${I('shield', 20)}<b>Verified vehicle</b><small>Inspected Nov 2026 · RC and insurance checked</small></div>
+          <div>${I('doc', 20)}<b>Damage cover</b><small>Up to ₹2,00,000 included</small></div>
+          <div>${I('truck', 20)}<b>Roadside help</b><small>24 × 7 across your route</small></div>
+          <div>${I('chat', 20)}<b>Real people</b><small>WhatsApp support, 7 am – 11 pm</small></div>
+        </div>
+        <div class="contact-row"><button class="btn secondary" data-toast="Opens WhatsApp with ${esc(c.host.name.split(' ')[0])} (demo)">${I('chat', 18)} WhatsApp host</button><button class="btn secondary" data-toast="Video walkaround requested. ${esc(c.host.name.split(' ')[0])} usually replies in 20 min (demo)">${I('camera', 18)} Live walkaround</button></div>
+        <p class="resp">${I('clock', 14)} Usually replies within 20 minutes</p>
         <div class="live">${I('calendarCheck', 20)}<div><b>Live availability</b><small>Booked ${(c.booked || []).length ? c.booked.map(d => d + ' Dec').join(', ') : 'nowhere yet'} · everything else in December is free</small></div><span class="live-dot">Live</span></div>
         <button class="opt" data-go="t/view/${c.id}">${I('cube', 22)}<div><b>360° view & touring guide</b><small>Turn it round, see the layout, learn the hookups</small></div>${I('chevron', 18)}</button>
         <h3 class="h-sec">How you get it</h3>
         <div class="options">
           ${['Self drive', 'Delivered to a park'].map(u => `<div class="opt${c.use.includes(u) ? '' : ' off'}">${I(u === 'Self drive' ? 'key' : 'truck', 22)}<div><b>${u}</b><small>${u === 'Self drive' ? 'Pick up from ' + c.base.split(',')[0] + '. Valid licence needed.' : 'We tow or drive it to your park and set it up.'}</small></div>${c.use.includes(u) ? I('check', 18, 'ok') : '<small class="muted">Not offered</small>'}</div>`).join('')}
         </div>
+        <div class="deposit">${I('rupee', 18)}<p><b>Refundable deposit ₹10,000</b>, held at pickup and released within 48 hours of return. Not part of the price.</p></div>
         <h3 class="h-sec">On board</h3>
         <ul class="ticks">${c.features.map(f => `<li>${I('check', 16)}${f}</li>`).join('')}</ul>
         <h3 class="h-sec">Your host</h3>
@@ -216,8 +243,8 @@
         ${st.myReviews.filter(r => r.id === c.id).map(r => `<blockquote class="review mine"><p>"${esc(r.text || r.likes.join(', '))}"</p><footer>${'★'.repeat(r.stars)} · You, ${r.date}</footer></blockquote>`).join('')}
         ${D.reviews.map(r => `<blockquote class="review"><p>"${r.text}"</p><footer>${'★'.repeat(r.stars)} · ${r.by}, ${r.from}</footer></blockquote>`).join('')}
       </div>
-      <div class="cta-bar"><div><b>${inr(c.rate)}</b> <small>/ night</small><small class="muted block">Free cancellation up to 7 days</small></div>
-        <button class="btn primary" data-action="book-caravan" data-id="${c.id}">Choose dates</button></div>` };
+      <div class="cta-bar"><div><b>${inr(quote({ kind: 'caravan', id: c.id, start: st.booking.start, end: st.booking.end || st.booking.start + 4, mode: 'Self drive' }).total)}</b> <small>total</small><small class="muted block">${st.booking.start}–${st.booking.end || st.booking.start + 4} Dec · fees and GST included</small></div>
+        <button class="btn primary" data-action="book-caravan" data-id="${c.id}">Reserve</button></div>` };
   };
 
   T.park = id => {
@@ -232,8 +259,19 @@
         <p class="meta">${I('pin', 16)} ${p.place}</p>
         <p>${stars(p.rating, p.reviews)} · <b>${p.free}</b> of ${p.spots} pitches free</p>
         <p class="lead">${p.blurb}</p>
+        <h3 class="h-sec">Pitch types</h3>
+        <div class="pitch-types">
+          <div><span class="glyph">${TCT.padav(22)}</span><span><b>Caravan pitch with hookup</b><small>Level, about 8 × 4 m, 16 A power</small></span><b>${inr(p.rate)}</b></div>
+          <div><span class="glyph">${TCT.padav(22)}</span><span><b>Caravan pitch, no hookup</b><small>Self-contained vans</small></span><b>${inr(Math.max(500, p.rate - 300))}</b></div>
+        </div>
+        <div class="contact-row"><button class="btn secondary" data-toast="Opens WhatsApp with ${esc(p.host)} (demo)">${I('chat', 18)} WhatsApp the park</button><button class="btn secondary" data-toast="Video walkaround requested (demo)">${I('camera', 18)} Live walkaround</button></div>
         <h3 class="h-sec">What's here</h3>
         <div class="amen-grid">${all.map(a => `<div class="${p.amenities.includes(a) ? '' : 'off'}">${I(D.amenityIcon[a], 22)}<span>${a === 'Road access for big vehicles' ? 'Big-vehicle access' : a}</span></div>`).join('')}</div>
+        <div class="rule"></div>
+        <h3 class="h-sec">The padav code</h3>
+        <p class="muted small">Inspired by Himachal's dev van sacred groves, where no tree is cut and no leaf is taken.</p>
+        <ol class="code-list"><li>Take nothing from the forest: no wood, no leaves, no stones.</li><li>Leave your pitch as you found it. Carry out all waste.</li><li>Quiet after 10 pm; no amplified music.</li><li>Fire only in the marked ring, never left alone.</li><li>Greet the land and the people who keep it.</li></ol>
+        <div class="rule"></div>
         <h3 class="h-sec">Good to know</h3>
         <ul class="ticks plain"><li>${I('clock', 16)}Check-in from 2 pm, check-out by 11 am</li><li>${I('truck', 16)}${p.amenities.includes('Road access for big vehicles') ? 'Access road suits motorhomes and trailers' : 'Narrow last stretch: campervans recommended'}</li><li>${I('shield', 16)}Hosted by ${p.host}</li></ul>
         ${st.myReviews.filter(r => r.id === p.id).map(r => `<h3 class="h-sec">Your review</h3><blockquote class="review mine"><p>"${esc(r.text || r.likes.join(', '))}"</p><footer>${'★'.repeat(r.stars)} · ${r.date}</footer></blockquote>`).join('')}
@@ -241,8 +279,8 @@
         <p class="muted">Rent one and we'll deliver it here, set up and hooked in.</p>
         <div class="scroll-x cards-x">${D.caravans.filter(c => c.use.includes('Delivered to a park')).map(c => `<button class="mini" data-action="book-caravan" data-id="${c.id}" data-park="${p.id}"><div class="mini-art">${S(c.scene, c.id, { vehicle: c.body, h: 120 })}</div><div><b>${c.name}</b><small>${inr(c.rate)} / night</small></div></button>`).join('')}</div>
       </div>
-      <div class="cta-bar"><div><b>${inr(p.rate)}</b> <small>/ pitch / night</small><small class="muted block">Bring your own caravan</small></div>
-        <button class="btn primary" data-action="book-park" data-id="${p.id}">Book a pitch</button></div>` };
+      <div class="cta-bar"><div><b>${inr(quote({ kind: 'park', id: p.id, start: st.booking.start, end: st.booking.end || st.booking.start + 4 }).total)}</b> <small>total</small><small class="muted block">${st.booking.start}–${st.booking.end || st.booking.start + 4} Dec · fees and GST included</small></div>
+        <button class="btn primary" data-action="book-park" data-id="${p.id}">Reserve</button></div>` };
   };
 
   T.route = id => {
@@ -305,25 +343,48 @@
   };
 
   T.checkout = () => {
-    const b = st.booking, q = quote(b);
+    const b = st.booking, q = quote(b, { checkout: true });
+    const name = b.kind === 'caravan' ? byId(D.caravans, b.id).name : byId(D.parks, b.id).name;
+    const free7 = Math.max(1, b.start - 7), free2 = Math.max(1, b.start - 2);
+    const tiers = [
+      ['flex', 'Flexible', `Full refund until ${free2} Dec. 50% after.`, '+8%'],
+      ['standard', 'Standard', `Full refund until ${free7} Dec. 50% until ${free2} Dec.`, 'Included'],
+      ['nonref', 'Non-refundable', 'No refund after booking. Date change once, free.', '−10%']
+    ];
+    const bars = st.cancel === 'flex' ? [70, 20, 10] : st.cancel === 'standard' ? [45, 25, 30] : [0, 0, 100];
+    const addons = ADDONS.filter(x => b.kind === 'caravan' || !x[3]);
+    const due = b.pay === 'Pay at pickup' ? q.total * 0.2 : q.total;
     return { html: `${bar('Review & pay', true)}
       <div class="pad">
         ${bsteps(2)}
         <div class="ticket">
           <p class="eyebrow">Your trip</p>
-          <h3>${b.kind === 'caravan' ? byId(D.caravans, b.id).name : byId(D.parks, b.id).name}</h3>
+          <h3>${name}</h3>
           <p class="meta">${b.start} Dec → ${b.end} Dec 2026 · ${b.guests} guest${b.guests > 1 ? 's' : ''}${b.kind === 'caravan' ? ' · ' + (b.mode === 'Self drive' ? 'Self drive' : 'Delivered to ' + byId(D.parks, b.park).name) : ''}</p>
         </div>
+
+        <h3 class="h-sec">Cancellation</h3>
+        <div class="tiers">${tiers.map(([k, l, d, x]) => `<button class="tier${st.cancel === k ? ' on' : ''}" data-cancel="${k}"><span class="radio"></span><div><b>${l}</b><small>${d}</small></div><span class="delta">${x}</span></button>`).join('')}</div>
+        <div class="timeline-bar" aria-hidden="true"><span class="g" style="width:${bars[0]}%"></span><span class="m" style="width:${bars[1]}%"></span><span class="r" style="width:${bars[2]}%"></span></div>
+        <div class="timeline-labels"><span>Today</span><span>Full refund · Partial · None</span><span>${b.start} Dec</span></div>
+
+        <h3 class="h-sec">Add anything?</h3>
+        <p class="muted small">All optional. Nothing is added unless you tick it.</p>
+        <div class="addons">${addons.map(([k, l, pr, , pn]) => `<button class="addon${st.addons.includes(k) ? ' on' : ''}" data-addon="${k}" aria-pressed="${st.addons.includes(k)}"><span class="check-box">${st.addons.includes(k) ? I('check', 14) : ''}</span><div><b>${l}</b><small>${pn ? 'per night' : 'per trip'}</small></div><span class="amt">${inr(pr)}</span></button>`).join('')}</div>
+
         <h3 class="h-sec">Price details</h3>
-        <dl class="bill">${q.lines.map(l => `<div><dt>${l[0]}</dt><dd>${inr(l[1])}</dd></div>`).join('')}<div class="total"><dt>Total (INR)</dt><dd>${inr(q.total)}</dd></div></dl>
-        <p class="fine">Demo pricing. Refundable security deposit of ${inr(b.kind === 'caravan' ? 10000 : 0)} ${b.kind === 'caravan' ? 'held at pickup.' : '— none for park pitches.'}</p>
-        ${b.kind === 'caravan' && b.mode === 'Self drive' ? `<div class="note">${I('shield', 18)}<p>Driving licence and ID are checked once in the app before pickup (DigiLocker).</p></div>` : ''}
-        <h3 class="h-sec">Pay with</h3>
-        <p class="secure">${I('lock', 16)} Payments run through an RBI-authorised payment gateway. Card and UPI details never touch our servers.</p>
-        <div class="options">${[['UPI', 'Any UPI app', 'phone'], ['Card', 'Credit or debit', 'tag'], ['Pay at pickup', '20% now, rest on arrival', 'clock']].map(([k, s, ic]) => `<button class="opt sel${b.pay === k ? ' on' : ''}" data-pay="${k}">${I(ic, 22)}<div><b>${k}</b><small>${s}</small></div><span class="radio"></span></button>`).join('')}</div>
+        <dl class="bill">${q.lines.map(l => `<div><dt>${l[0]}</dt><dd>${l[1] < 0 ? '−' + inr(-l[1]) : inr(l[1])}</dd></div>`).join('')}<div class="total"><dt>Total (INR)</dt><dd>${inr(q.total)}</dd></div></dl>
+        ${b.kind === 'caravan' ? `<div class="deposit">${I('rupee', 18)}<p><b>Plus a refundable ₹10,000 deposit</b> held at pickup, not charged now.</p></div>` : ''}
+        ${b.kind === 'caravan' && b.mode === 'Self drive' ? `<div class="note">${I('shield', 18)}<p>We check your driving licence and ID once, via DigiLocker, before pickup. That is the only reason we ask.</p></div>` : ''}
+
+        <h3 class="h-sec">Pay with UPI</h3>
+        <div class="upi">${[['PhonePe', '#5F259F', 'Pe'], ['Google Pay', '#1A73E8', 'G'], ['Paytm', '#00B9F1', 'P'], ['Other UPI app', '#2F5D46', '₹']].map(([k, c, t]) => `<button class="${b.pay === 'UPI' && st.upi === k ? 'on' : ''}" data-upi="${k}"><span class="dot" style="background:${c}">${t}</span>${k}</button>`).join('')}</div>
+        <div class="other-pay">${[['Card', 'Card'], ['EMI', 'EMI on cards'], ['Pay at pickup', '20% now, rest at pickup']].map(([k, l]) => chip(l, b.pay === k, `data-pay="${k}"`)).join('')}</div>
+        <p class="secure">${I('lock', 16)} Opens your UPI app to approve. If it times out, we retry or you can switch app. No autopay mandate is set up.</p>
+        <p class="invoice">GST invoice issued by Raw Expeditions Pvt. Ltd., Mumbai. Demo pricing.</p>
       </div>
-      <div class="cta-bar"><div><b>${inr(b.pay === 'Pay at pickup' ? q.total * 0.2 : q.total)}</b> <small>${b.pay === 'Pay at pickup' ? 'due now' : 'total'}</small></div>
-        <button class="btn primary" data-action="pay">Confirm & pay</button></div>` };
+      <div class="cta-bar"><div><b>${inr(due)}</b> <small>${b.pay === 'Pay at pickup' ? 'due now' : 'total'}</small><small class="muted block">${b.pay === 'UPI' ? 'via ' + st.upi : b.pay}</small></div>
+        <button class="btn primary" data-action="pay">${b.pay === 'UPI' ? 'Pay with ' + (st.upi === 'Other UPI app' ? 'UPI' : st.upi) : 'Confirm & pay'}</button></div>` };
   };
 
   T.confirmed = () => {
@@ -332,9 +393,11 @@
     return { html: `
       <div class="confirm">
         ${bsteps(3)}
-        <div class="stamp">${I('check', 40)}</div>
+        <div class="sig" aria-hidden="true"><svg viewBox="0 0 300 64" preserveAspectRatio="none"><path class="road" d="M18 44 C 90 20, 170 60, 270 36"/></svg>
+          <div style="position:absolute;left:0;right:52px;top:14px;height:40px"><span class="van" style="position:absolute;left:0;top:0;width:44px;margin-left:-4px;color:var(--ink)">${I('caravan', 34)}</span></div>
+          <span class="halt" style="position:absolute;right:16px;top:20px">${TCT.padav(26)}</span></div>
         <p class="eyebrow">Booking confirmed</p>
-        <h2 class="h-display">Welcome to the tribe.</h2>
+        <h2 class="h-display">Your padav is waiting.</h2>
         <div class="ticket big">
           <div class="row between"><small class="eyebrow">Booking</small><b class="mono">${t.ref}</b></div>
           <h3>${name}</h3>
@@ -494,7 +557,7 @@
         <div class="seg two" role="tablist">${[['out', 'Outside 360°', 'cube'], ['in', 'Inside & guide', 'map']].map(([k, l, ic]) => `<button role="tab" aria-selected="${v.tab === k}" data-vtab="${k}">${I(ic, 18)}${l}</button>`).join('')}</div>
         ${v.tab === 'out' ? outside : inside}
       </div>
-      <div class="cta-bar"><div><b>${inr(c.rate)}</b> <small>/ night</small></div><button class="btn primary" data-action="book-caravan" data-id="${c.id}">Choose dates</button></div>` };
+      <div class="cta-bar"><div><b>${inr(c.rate)}</b> <small>/ night</small><small class="muted block">plus fees and GST, shown before you pay</small></div><button class="btn primary" data-action="book-caravan" data-id="${c.id}">Reserve</button></div>` };
   };
 
   // ---------- route builder ----------
@@ -506,12 +569,20 @@
     const nights = r.stops.reduce((a, s) => a + s[1], 0);
     const parkCost = r.stops.reduce((a, [id, n]) => a + byId(D.parks, id).rate * n, 0);
     const c = byId(D.caravans, r.caravan);
-    const poly = pts.map(([la, lo]) => projX(lo).toFixed(1) + ',' + projY(la).toFixed(1)).join(' ');
+    // fit the route into the box with padding, keeping a sensible minimum span
+    const las = pts.map(p => p[0]), los = pts.map(p => p[1]);
+    let la0 = Math.min(...las), la1 = Math.max(...las), lo0 = Math.min(...los), lo1 = Math.max(...los);
+    const span = Math.max(la1 - la0, (lo1 - lo0) * 0.55, 1.2), cla = (la0 + la1) / 2, clo = (lo0 + lo1) / 2;
+    const fx = lo => 50 + ((lo - clo) / (span / 0.55)) * 80, fy = la => 50 - ((la - cla) / span) * 76;
+    const poly = pts.map(([la, lo]) => fx(lo).toFixed(1) + ',' + fy(la).toFixed(1)).join(' ');
     const avail = D.parks.filter(p => !r.stops.some(s => s[0] === p.id));
     return { html: `${bar('Route builder', true)}
       <div class="mini-chart">
+        <svg class="contour-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#tct-contour)"/></svg>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${poly}" class="route-line"/></svg>
-        ${pts.map(([la, lo], i) => `<span class="rp${i ? '' : ' start'}" style="left:${projX(lo)}%;top:${projY(la)}%">${i || '★'}</span>`).join('')}
+        ${pts.map(([la, lo], i) => `<span class="rp${i ? '' : ' start'}" style="left:${fx(lo).toFixed(1)}%;top:${fy(la).toFixed(1)}%" title="${i ? byId(D.parks, r.stops[i - 1][0]).name : r.from}">${i || '★'}</span>`).join('')}
+        <span class="chart-label" style="left:6%;top:12%">${r.from}</span>
+        <div class="compass" style="right:10px;top:10px;position:absolute">${TCT.compassRing(40)}</div>
       </div>
       <div class="pad">
         <div class="route-sum"><div><b>${nights}</b><small>nights</small></div><div><b>~${Math.round(km / 10) * 10}</b><small>km</small></div><div><b>~${Math.round(km / 45)}</b><small>hrs driving</small></div><div><b>${inr(parkCost)}</b><small>parks</small></div></div>
@@ -651,7 +722,7 @@
           <li><button data-toast="Payment methods are kept by the payment gateway, not on the phone">${I('card', 20)}<span>Payment methods<small>UPI · aditi@okbank (sample)</small></span>${I('chevron', 18)}</button></li>
           <li><button data-toast="Two-step sign-in is on">${I('lock', 20)}<span>Privacy & security<small>Two-step sign-in on · download or delete my data</small></span>${I('chevron', 18)}</button></li>
           <li><button data-go="p/role">${I('switch', 20)}<span>Switch to the Partner app<small>List a caravan or open your land</small></span>${I('chevron', 18)}</button></li>
-          <li><button data-action="theme">${I('settings', 20)}<span>Night mode<small>${document.documentElement.dataset.theme === 'night' ? 'On' : 'Off'}</small></span>${I('chevron', 18)}</button></li>
+          <li><button data-action="theme">${I('settings', 20)}<span>Display mode<small>${({ night: 'Campfire night', stars: 'Star-gazing (red only)' })[document.documentElement.dataset.theme] || 'Day'} · tap to change</small></span>${I('chevron', 18)}</button></li>
           <li><button data-action="reset">${I('close', 20)}<span>Reset demo<small>Clears trips, reviews and requests</small></span>${I('chevron', 18)}</button></li>
         </ul>
 
@@ -679,6 +750,38 @@
     return { sel: s[0], html: `<div class="tour-ring" data-ring></div><div class="tour-card" data-tour-card><p class="eyebrow">Quick tour · ${st.tour} of ${steps.length}</p><h3>${s[1]}</h3><p>${s[2]}</p>
       <div class="row between"><button class="btn ghost" data-tour="skip">Skip</button><button class="btn primary" data-tour="next">${st.tour < steps.length ? 'Next' : 'Start exploring'}</button></div></div>`, last: steps.length };
   }
+
+  // ---------- guided choice: find my caravan ----------
+  const QUIZ = [
+    ['Who is coming?', [['Just two of us', 'Partner, friend or solo', 'users', 2], ['Family or group', 'Three to six people', 'users', 4]]],
+    ['What does the trip look like?', [['High mountains', 'Cold nights, passes, snow', 'compass', 'Himachal'], ['Desert or coast', 'Warm days, long roads', 'route', 'warm'], ['Stay put in one park', 'No driving, we set it up', 'land', 'park']]],
+    ['How much comfort?', [['Simple and cosy', 'Kitchen, bed, the basics', 'bed', 'basic'], ['Bathroom on board', 'Toilet and shower inside', 'shower', 'loo']]]
+  ];
+  T.quiz = () => {
+    const z = st.quiz;
+    if (z.step < QUIZ.length) {
+      const [q, opts] = QUIZ[z.step];
+      return { html: `${bar('Find my caravan', true)}
+        <div class="pad">
+          <div class="steps" aria-label="Question ${z.step + 1} of ${QUIZ.length}">${QUIZ.map((_, i) => `<span class="${i <= z.step ? 'on' : ''}"></span>`).join('')}</div>
+          <p class="eyebrow">Question ${z.step + 1} of ${QUIZ.length}</p>
+          <h2 class="quiz-q">${q}</h2>
+          <div class="quiz-opts">${opts.map(([l, sub, ic], i) => `<button data-qa="${i}">${I(ic, 24)}<span>${l}<small>${sub}</small></span></button>`).join('')}</div>
+        </div>` };
+    }
+    const [who, where, comfort] = z.a.map((i, k) => QUIZ[k][1][i][3]);
+    const score = c => (c.sleeps >= who ? 3 : -5) + (where === 'Himachal' && c.region === 'Himachal' ? 3 : 0) + (where === 'warm' && c.region !== 'Himachal' ? 3 : 0) + (where === 'park' && c.use.includes('Delivered to a park') ? 3 : 0) + (where === 'park' && !c.use.includes('Self drive') ? 2 : 0) + (comfort === 'loo' && c.tags.includes('Toilet') ? 3 : 0) + (comfort === 'basic' && !c.tags.includes('AC') ? 1 : 0);
+    const ranked = D.caravans.slice().sort((a, b) => score(b) - score(a));
+    return { html: `${bar('Your match', true)}
+      <div class="pad">
+        <p class="eyebrow">Best fit for you</p>
+        <h2 class="quiz-q">${ranked[0].name}</h2>
+        <div class="match">${caravanCard(ranked[0])}</div>
+        <h3 class="h-sec">Also worth a look</h3>
+        <div class="scroll-x cards-x">${ranked.slice(1, 3).map(x => `<button class="mini" data-go="t/caravan/${x.id}"><div class="mini-art">${S(x.scene, x.id, { vehicle: x.body, h: 120 })}</div><div><b>${x.name}</b><small>${x.type} · sleeps ${x.sleeps}</small></div></button>`).join('')}</div>
+        <button class="btn ghost block" data-action="quiz-again">Start again</button>
+      </div>` };
+  };
 
   // ---------- partner screens ----------
   const Pp = {};
@@ -834,7 +937,7 @@
   const ROUTES = {
     't/welcome': T.welcome, 't/login': T.login, 't/explore': T.explore, 't/map': T.map, 't/caravan': T.caravan, 't/park': T.park, 't/route': T.route,
     't/book': T.book, 't/checkout': T.checkout, 't/confirmed': T.confirmed, 't/trips': T.trips, 't/me': T.me, 't/profile': T.me,
-    't/compare': T.compare, 't/view': T.view, 't/builder': T.builder, 't/review': T.review, 't/support': T.support, 't/community': T.community,
+    't/compare': T.compare, 't/view': T.view, 't/builder': T.builder, 't/review': T.review, 't/support': T.support, 't/community': T.community, 't/quiz': T.quiz,
     'p/role': Pp.role, 'p/caravan': Pp.caravan, 'p/land': Pp.land, 'p/submitted': Pp.submitted, 'p/home': Pp.home, 'p/requests': Pp.requests, 'p/listings': Pp.listings, 'p/plans': Pp.plans
   };
   const NAV = {
@@ -856,6 +959,7 @@
     const keepScroll = key === lastKey;
     const y = screen.scrollTop;
     screen.innerHTML = out.html;
+    if (key !== lastKey) { screen.classList.remove('entering'); void screen.offsetWidth; screen.classList.add('entering'); clearTimeout(render.t); render.t = setTimeout(() => screen.classList.remove('entering'), 420); }
     screen.classList.toggle('has-cta', !!$('.cta-bar', screen));
     screen.classList.toggle('has-nav', !!out.nav);
     $('#tabbar').innerHTML = out.nav ? NAV[app].map(([k, l, ic, to]) => `<button data-go="${to}" class="${out.nav === k ? 'on' : ''}" aria-current="${out.nav === k ? 'page' : 'false'}">${I(ic, 22)}<span>${l}</span></button>`).join('') : '';
@@ -981,6 +1085,10 @@
     if (d.guests) { const b = st.booking; const max = b.kind === 'caravan' ? byId(D.caravans, b.id).sleeps : 6; b.guests = Math.min(max, Math.max(1, b.guests + +d.guests)); save(); render(); return; }
     if (d.mode) { st.booking.mode = d.mode; save(); render(); return; }
     if (d.pay) { st.booking.pay = d.pay; save(); render(); return; }
+    if (d.upi) { st.booking.pay = 'UPI'; st.upi = d.upi; save(); render(); return; }
+    if (d.cancel) { st.cancel = d.cancel; save(); render(); return; }
+    if (d.addon) { const i = st.addons.indexOf(d.addon); i < 0 ? st.addons.push(d.addon) : st.addons.splice(i, 1); save(); render(); return; }
+    if (d.qa != null) { st.quiz.a[st.quiz.step] = +d.qa; st.quiz.step++; save(); render(); return; }
     if (d.onb) { st.onb[d.onb] = d.val; save(); render(); return; }
     if (d.onbMulti) { const arr = st.onb[d.onbMulti]; const i = arr.indexOf(d.val); i < 0 ? arr.push(d.val) : arr.splice(i, 1); save(); render(); return; }
     if (d.count) { st.onb.count = Math.max(1, Math.min(50, st.onb.count + +d.count)); save(); render(); return; }
@@ -1036,7 +1144,7 @@
       save(); go('t/book');
     }
     if (a === 'pay') {
-      const b = st.booking, q = quote(b);
+      const b = st.booking, q = quote(b, { checkout: true });
       const ref = 'TCT-' + Math.random().toString(36).slice(2, 6).toUpperCase();
       st.trips.unshift({ ref, kind: b.kind, id: b.id, start: b.start + ' Dec', end: b.end + ' Dec', nights: q.n, total: q.total, paid: b.pay === 'Pay at pickup' ? q.total * 0.2 : q.total });
       st.points += Math.floor(q.total / 100);
@@ -1055,12 +1163,13 @@
     if (a === 'role') { st.onb.role = d.role; st.onb.photos = 0; save(); go('p/' + d.role + '/1'); }
     if (a === 'photo') { st.onb.photos = Math.min(6, st.onb.photos + 1); save(); render(); }
     if (a === 'partner-home') { st.partnerIn = true; save(); go('p/home'); }
-    if (a === 'theme') { const n = document.documentElement.dataset.theme === 'night' ? 'kraft' : 'night'; document.documentElement.dataset.theme = n; try { localStorage.setItem('tct-theme', n); } catch (e) { } render(); }
+    if (a === 'quiz-again') { st.quiz = { step: 0, a: [] }; save(); render(); }
+    if (a === 'theme') { const cur = document.documentElement.dataset.theme; const n = cur === 'night' ? 'stars' : cur === 'stars' ? 'day' : 'night'; document.documentElement.dataset.theme = n; try { localStorage.setItem('tct-theme', n); } catch (e) { } render(); }
     if (a === 'reset') { st = fresh(); save(); toast('Demo reset'); go('t/welcome'); }
   }
 
   $('#screen').addEventListener('scroll', e => $('.device').classList.toggle('scrolled', e.target.scrollTop > 8), { passive: true });
-  try { const th = localStorage.getItem('tct-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { }
+  try { let th = localStorage.getItem('tct-theme'); if (th === 'kraft') th = 'day'; if (th) document.documentElement.dataset.theme = th; } catch (e) { }
   window.addEventListener('hashchange', render);
   render();
 })();

@@ -3,7 +3,7 @@
   "short_name": "Caravan Tribe",
   "start_url": "./#t-welcome",
   "display": "standalone",
-  "background_color": "#e5ca95",
-  "theme_color": "#363a07",
+  "background_color": "#F6F1E7",
+  "theme_color": "#2F5D46",
   "icons": [{ "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -1,24 +1,40 @@
 <!doctype html>
-<html lang="en" data-theme="kraft">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Caravan Tribe — app showcase</title>
   <meta name="description" content="The Caravan Tribe: rent a caravan, book a caravan park, or follow a Tribe Route across India. A Raw Expeditions company.">
-  <meta name="theme-color" content="#363a07">
+  <meta name="theme-color" content="#2F5D46">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/zilla-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/padav.css">
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body data-app="t">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="tct-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" result="n"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 .12  0 0 0 0 .16  0 0 0 0 .14  0 0 0 .55 0"/>
+      </filter>
+      <pattern id="tct-contour" width="240" height="160" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M-10 120c40-30 80-36 120-20s90 10 140-30"/><path d="M-10 100c40-28 80-30 120-16s90 6 140-30"/>
+          <path d="M-10 80c38-24 78-26 118-14s92 2 142-28"/><path d="M30 40c20-18 52-20 70-6s10 34-18 38-62-12-52-32z"/>
+          <path d="M44 42c12-10 32-12 44-4s6 20-12 22-38-6-32-18z"/><path d="M150 150c30-16 60-14 90 2"/>
+        </g>
+      </pattern>
+    </defs>
+  </svg>
   <div class="stage">
     <aside class="showcase" aria-label="About this showcase">
       <p class="eyebrow">Raw Expeditions Pvt. Ltd. presents</p>
       <h1 class="show-title">The Caravan Tribe</h1>
-      <p class="show-lead">India's caravan marketplace. Travellers rent caravans and book parks with power and water. Owners list their caravans. Landowners open their gates and host.</p>
+      <p class="show-lead">Pull over somewhere wild. Rent a caravan, book a <i>padav</i> (a halt on the journey) with power and water, or follow a route across India. Owners list caravans; landowners open their gates.</p>
 
       <div class="app-switch" role="group" aria-label="Choose an app">
         <button data-app-switch="t" aria-pressed="true"><b>Traveller app</b><small>Book caravans, parks, routes</small></button>
@@ -58,7 +74,7 @@
           <a href="#p-plans" data-jump="p/plans">Plans</a>
         </div>
       </nav>
-      <p class="show-fine">Clickable prototype with sample data. Revenue model: guest service fee plus host commission, lowered by a monthly subscription.</p>
+      <p class="show-fine">Design direction "Padav": a six-ink field journal on a clean booking engine. Deodar &amp; Clay palette, Fraunces + Figtree. Clickable prototype with sample data; illustrations stand in for verified host photos.</p>
     </aside>
 
     <div class="device" aria-label="App preview">
