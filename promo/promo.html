@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Caravan Tribe — promo sting (Padav)</title>
+<style>
+  @font-face { font-family: "Fraunces"; font-weight: 100 900; font-style: normal; src: url("assets/fraunces-latin-full-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Fraunces"; font-weight: 100 900; font-style: italic; src: url("assets/fraunces-latin-full-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Figtree"; font-weight: 300 900; src: url("assets/figtree-latin-wght-normal.woff2") format("woff2"); }
+  html, body { margin: 0; background: #F6F1E7; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: #F6F1E7; }
+  #stage > * { position: absolute; }
+  svg.scene { left: 0; top: 0; }
+  .word { transform-origin: center; }
+  .tag { font-family: "Fraunces", Georgia, serif; font-weight: 600; color: #1F2A24; text-align: center; letter-spacing: -0.015em; line-height: 1.04; font-variation-settings: "SOFT" 50, "opsz" 96; white-space: nowrap; }
+  .tag em { font-style: italic; font-weight: 500; color: #A84E2A; }
+  .sub { font-family: "Figtree", sans-serif; font-weight: 600; color: #4A5A50; text-align: center; letter-spacing: .06em; white-space: nowrap; }
+  .credit { font-family: "Figtree", sans-serif; font-weight: 500; color: #F6F1E7; letter-spacing: .04em; white-space: nowrap; opacity: .85; }
+  .van { transform-origin: 50% 100%; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// ---------- format presets ----------
+const F = new URLSearchParams(location.search).get('f') || 'land';
+const P = {
+  land: { W: 1920, H: 1080, wordY: 175, wordW: 960, tagY: 262, tagS: 68, tag2: false, subY: 362, subS: 24,
+          sunX: 1480, sunY: 470, sunR: 70, farY: 600, midY: 720, nearY: 820, roadY: 860, roadH: 72, vanW: 520, stopC: 0.50, sign: true, tent: true, creditY: 1030, creditS: 18 },
+  vert: { W: 1080, H: 1920, wordY: 420, wordW: 960, tagY: 545, tagS: 80, tag2: true, subY: 755, subS: 26,
+          sunX: 790, sunY: 1150, sunR: 84, farY: 1250, midY: 1400, nearY: 1520, roadY: 1560, roadH: 100, vanW: 720, stopC: 0.44, sign: true, tent: false, creditY: 1830, creditS: 22 },
+  sq:   { W: 1080, H: 1080, wordY: 140, wordW: 860, tagY: 222, tagS: 48, tag2: false, subY: 296, subS: 18,
+          sunX: 820, sunY: 470, sunR: 56, farY: 540, midY: 640, nearY: 740, roadY: 770, roadH: 64, vanW: 430, stopC: 0.47, sign: true, tent: true, creditY: 1040, creditS: 16 }
+}[F];
+const { W, H } = P;
+const stage = document.getElementById('stage');
+stage.style.width = W + 'px'; stage.style.height = H + 'px';
+
+// ---------- helpers ----------
+function rng(seed) { let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function bezier(x1, y1, x2, y2) { // cubic-bezier easing
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => { let t = x; for (let i = 0; i < 8; i++) { const e = sx(t) - x; if (Math.abs(e) < 1e-5) break; const d = dx(t); if (Math.abs(d) < 1e-6) break; t -= e / d; } return sy(Math.min(1, Math.max(0, t))); };
+}
+const decel = bezier(0.05, 0.7, 0.1, 1);          // emphasized decelerate (Padav motion spec)
+const std = bezier(0.2, 0, 0, 1);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const outBack = x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+function ridge(r, base, amp, steps) {
+  const pts = [[0, base]];
+  for (let i = 1; i <= steps; i++) {
+    const peak = i % 2 === 1;
+    pts.push([(W / steps) * i + (r() - 0.5) * (W / steps) * 0.5, peak ? base - amp * (0.5 + 0.5 * r()) : base - amp * 0.18 * r()]);
+  }
+  pts.push([W + 20, base - amp * 0.2 * r()]);
+  let d = 'M-20 ' + (H + 20) + ' L-20 ' + base;
+  pts.forEach(([x, y]) => d += ' L' + x.toFixed(1) + ' ' + y.toFixed(1));
+  return d + ' L' + (W + 20) + ' ' + (H + 20) + 'Z';
+}
+
+// ---------- scene ----------
+const r = rng('padav-' + F);
+const skyCols = ['#F6F1E7', '#EEE9DF', '#E3E0D8', '#D2D2D4', '#B9BDC9', '#A3AABF'];
+const skyH = P.farY - 40;
+let svg = `<svg class="scene" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 .12  0 0 0 0 .16  0 0 0 0 .14  0 0 0 .5 0"/></filter>
+  <clipPath id="snowclip"><rect x="0" y="0" width="${W}" height="${P.farY - (P.farY - P.subY - 50) * 0.55}"/></clipPath>
+  <clipPath id="routeclip"><rect id="routeRect" x="0" y="0" width="0" height="${H}"/></clipPath>
+</defs>`;
+// stepped bokashi sky (darker toward the horizon so the top stays clear for the lettering)
+skyCols.forEach((c, i) => { const y = (skyH / skyCols.length) * i; svg += `<rect class="band" data-i="${i}" x="0" y="${y.toFixed(1)}" width="${W}" height="${(H - y).toFixed(1)}" fill="${c}"/>`; });
+svg += `<circle id="sun" cx="${P.sunX}" cy="${P.sunY}" r="${P.sunR}" fill="#F6F1E7" stroke="#E7D3A6" stroke-width="3"/>`;
+const farD = ridge(r, P.farY, (P.farY - P.subY - 50), 9);
+const midD = ridge(r, P.midY, (P.midY - P.farY) * 1.5, 7);
+const nearD = ridge(r, P.nearY, (P.nearY - P.midY) * 0.8, 14);
+svg += `<g class="layer" data-k="0"><path d="${farD}" fill="#55628A"/><path d="${farD}" fill="#F6F1E7" clip-path="url(#snowclip)"/></g>`;
+svg += `<g class="layer" data-k="1"><path d="${midD}" fill="#A84E2A" opacity=".22" transform="translate(3 -2)"/><path d="${midD}" fill="#2F5D46"/></g>`;
+// pines along the near ridge
+let pines = '';
+for (let i = 0; i < Math.round(W / 38); i++) { const x = r() * W, hh = (P.roadY - P.midY) * (0.35 + r() * 0.45), b = P.nearY + 10 + r() * 20; pines += `<path d="M${x.toFixed(0)} ${(b - hh).toFixed(0)} L${(x - hh * 0.26).toFixed(0)} ${b.toFixed(0)} H${(x + hh * 0.26).toFixed(0)}Z" fill="${i % 3 ? '#24432F' : '#1F2A24'}"/>`; }
+svg += `<g class="layer" data-k="2"><path d="${nearD}" fill="#1F2A24"/>${pines}</g>`;
+// road and meadow
+svg += `<g class="layer" data-k="3"><rect x="-20" y="${P.roadY}" width="${W + 40}" height="${P.roadH}" fill="#E8D9B8"/><rect x="-20" y="${P.roadY}" width="${W + 40}" height="3" fill="#C9B48A"/>
+  <rect x="-20" y="${P.roadY + P.roadH}" width="${W + 40}" height="${H}" fill="#2F5D46"/><rect x="-20" y="${P.roadY + P.roadH}" width="${W + 40}" height="4" fill="#24432F"/>`;
+for (let i = 0; i < Math.round(W / 70); i++) { const x = r() * W, y = P.roadY + P.roadH + 30 + r() * (H - P.roadY - P.roadH - 60), s = 6 + r() * 10; svg += `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(s * .4).toFixed(1)} -${s.toFixed(1)} l${(s * .4).toFixed(1)} ${s.toFixed(1)}" stroke="#3E7357" stroke-width="2" fill="none"/>`; }
+svg += `</g>`;
+// dashed route the van draws
+const ry = P.roadY + P.roadH * 0.55;
+svg += `<g clip-path="url(#routeclip)"><path d="M-20 ${ry} H${W + 20}" stroke="#A84E2A" stroke-width="${Math.max(4, P.roadH * 0.07).toFixed(1)}" stroke-dasharray="${P.roadH * 0.38} ${P.roadH * 0.26}" stroke-linecap="round"/></g>`;
+// dust puffs
+svg += `<g id="dust"></g>`;
+// padav sign and camp
+const vanH = P.vanW * 522 / 924, stopCX = W * P.stopC, signX = stopCX + P.vanW / 2 + P.vanW * 0.16;
+if (P.sign) {
+  const s = P.vanW / 520;
+  svg += `<g id="sign" transform="translate(${signX} ${P.roadY + 6})"><g id="signInner">
+    <rect x="${-4 * s}" y="${-150 * s}" width="${8 * s}" height="${150 * s}" fill="#1F2A24"/>
+    <rect x="${-38 * s}" y="${-216 * s}" width="${76 * s}" height="${76 * s}" rx="${6 * s}" fill="#2F5D46" stroke="#1F2A24" stroke-width="${3 * s}"/>
+    <rect x="${-14 * s}" y="${-192 * s}" width="${28 * s}" height="${28 * s}" fill="#F6F1E7"/>
+    <path d="M0 ${-216 * s}v${24 * s}M0 ${-164 * s}v${24 * s}M${-38 * s} ${-178 * s}h${24 * s}M${14 * s} ${-178 * s}h${24 * s}" stroke="#F6F1E7" stroke-width="${4 * s}"/>
+  </g></g>`;
+  if (P.tent) svg += `<g id="camp" transform="translate(${signX + 110 * s} ${P.roadY + P.roadH * 0.3})">
+    <path d="M0 0 ${46 * s} ${-78 * s} ${92 * s} 0z" fill="#F6F1E7" stroke="#1F2A24" stroke-width="${4 * s}" stroke-linejoin="round"/><path d="M${46 * s} ${-78 * s}V0" stroke="#1F2A24" stroke-width="${3 * s}"/>
+    <g transform="translate(${140 * s} 0)"><path d="M${-22 * s} ${2 * s}h${44 * s}" stroke="#1F2A24" stroke-width="${5 * s}" stroke-linecap="round"/>
+      <path id="flame" d="M${-12 * s} 0 0 ${-36 * s} ${12 * s} 0z" fill="#A84E2A"/><path id="flame2" d="M${-6 * s} 0 0 ${-20 * s} ${6 * s} 0z" fill="#C9962B"/></g></g>`;
+}
+// grain over everything in the scene
+svg += `<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".55" style="mix-blend-mode:multiply"/></svg>`;
+stage.insertAdjacentHTML('beforeend', svg);
+
+// van (your original illustration) + lettering (your original hand-lettering)
+const van = new Image(); van.src = 'assets/van.png'; van.className = 'van'; van.style.width = P.vanW + 'px';
+van.style.top = (P.roadY + P.roadH * 0.62 - vanH) + 'px'; van.style.left = '0px'; stage.appendChild(van);
+const wordH = P.wordW * 240 / 2094;
+const word = new Image(); word.src = 'assets/word_ink.png'; word.className = 'word';
+Object.assign(word.style, { width: P.wordW + 'px', left: (W - P.wordW) / 2 + 'px', top: (P.wordY - wordH / 2) + 'px' }); stage.appendChild(word);
+const tag = document.createElement('div'); tag.className = 'tag';
+tag.innerHTML = P.tag2 ? 'Pull over<br>somewhere <em>wild.</em>' : 'Pull over somewhere <em>wild.</em>';
+Object.assign(tag.style, { left: 0, width: W + 'px', top: P.tagY + 'px', fontSize: P.tagS + 'px' }); stage.appendChild(tag);
+const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'CARAVANS  ·  PADAVS  ·  ROUTES ACROSS INDIA';
+Object.assign(sub.style, { left: 0, width: W + 'px', top: P.subY + 'px', fontSize: P.subS + 'px' }); stage.appendChild(sub);
+const credit = document.createElement('div'); credit.className = 'credit'; credit.textContent = 'A Raw Expeditions company';
+Object.assign(credit.style, { left: 0, width: W + 'px', top: P.creditY + 'px', fontSize: P.creditS + 'px', textAlign: 'center' }); stage.appendChild(credit);
+
+const $ = s => stage.querySelector(s);
+const bands = [...stage.querySelectorAll('.band')], layers = [...stage.querySelectorAll('.layer')];
+const dust = $('#dust'), routeRect = $('#routeRect'), sun = $('#sun'), turb = $('#turb');
+const startL = -P.vanW - 60, stopL = stopCX - P.vanW / 2;
+const DRIVE0 = 1.0, DRIVE1 = 3.7;
+const driveEase = bezier(0.3, 0.05, 0.25, 1);
+
+function vanLeft(t) { return startL + (stopL - startL) * driveEase(seg(t, DRIVE0, DRIVE1)); }
+
+// ---------- the timeline: setT(seconds) ----------
+window.DURATION = 8;
+window.setT = function (t) {
+  // sky bands settle in, top first
+  bands.forEach((b, i) => { const k = std(seg(t, 0.05 * i, 0.05 * i + 0.7)); b.setAttribute('transform', `translate(0 ${(-24 * (1 - k)).toFixed(2)})`); b.setAttribute('opacity', (0.2 + 0.8 * k).toFixed(3)); });
+  // sun rises slowly through the whole piece
+  sun.setAttribute('cy', (P.sunY + 60 - 60 * std(seg(t, 0, 2.2)) - 14 * seg(t, 2.2, 8)).toFixed(2));
+  // ridges rise far to near
+  layers.forEach((g, k) => { const e = decel(seg(t, 0.25 + k * 0.16, 1.25 + k * 0.16)); g.setAttribute('transform', `translate(0 ${((H * 0.12) * (1 - e)).toFixed(2)})`); });
+  // van drives in, slows to the padav; suspension bob scales with speed
+  const L = vanLeft(t), Lprev = vanLeft(t - 1 / 30), speed = Math.abs(L - Lprev) * 30 / (P.vanW * 1.6);
+  const bob = -Math.abs(Math.sin(t * 13)) * 3.2 * Math.min(1, speed) * (P.vanW / 520) + (t > DRIVE1 ? Math.sin((t - DRIVE1) * 9) * Math.exp(-(t - DRIVE1) * 4) * 2.5 : 0);
+  const tilt = speed > 0.02 ? -0.6 * Math.min(1, speed) : Math.sin((t - DRIVE1) * 9) * Math.exp(-(t - DRIVE1) * 4) * 0.8;
+  van.style.transform = `translate(${L.toFixed(2)}px, ${bob.toFixed(2)}px) rotate(${tilt.toFixed(3)}deg)`;
+  // the route line is drawn behind the van
+  routeRect.setAttribute('width', Math.max(0, L + P.vanW * 0.12).toFixed(1));
+  // dust puffs from the rear wheel while moving
+  let puffs = '';
+  for (let k = 0; k < 14; k++) {
+    const born = DRIVE0 + k * 0.2; if (t < born || born > DRIVE1 - 0.4) continue;
+    const age = t - born; if (age > 1.1) continue;
+    const bx = vanLeft(born) + P.vanW * 0.06, a = age / 1.1;
+    puffs += `<circle cx="${(bx - a * P.vanW * 0.12).toFixed(1)}" cy="${(P.roadY + P.roadH * 0.5 - a * P.roadH * 0.5).toFixed(1)}" r="${(P.roadH * (0.18 + a * 0.4)).toFixed(1)}" fill="#E8D9B8" stroke="#C9B48A" stroke-width="2" opacity="${(0.9 * (1 - a)).toFixed(2)}"/>`;
+  }
+  dust.innerHTML = puffs;
+  // your lettering writes itself as the van travels (the original's reveal, kept)
+  const p = std(seg(t, DRIVE0 + 0.45, DRIVE1 - 0.2));
+  const edge = (p * 112 - 6).toFixed(2);
+  word.style.webkitMaskImage = word.style.maskImage = `linear-gradient(90deg, #000 ${edge}%, transparent ${(+edge + 6).toFixed(2)}%)`;
+  word.style.transform = `scale(${(0.985 + 0.015 * std(seg(t, DRIVE0, 7))).toFixed(4)})`;
+  // padav sign pops as the van arrives
+  const sg = $('#signInner');
+  if (sg) { const e = outBack(seg(t, DRIVE1 - 0.6, DRIVE1 - 0.1)); sg.setAttribute('transform', `scale(${Math.max(0.001, e).toFixed(3)})`); sg.setAttribute('opacity', seg(t, DRIVE1 - 0.6, DRIVE1 - 0.4).toFixed(2)); }
+  const camp = $('#camp'); if (camp) camp.setAttribute('opacity', seg(t, DRIVE1 - 0.3, DRIVE1 + 0.3).toFixed(2));
+  const fl = $('#flame'), fl2 = $('#flame2');
+  if (fl) { const f = 1 + 0.16 * Math.sin(t * 17) + 0.08 * Math.sin(t * 31 + 1); fl.style.transform = `scaleY(${f.toFixed(3)})`; fl.style.transformBox = 'fill-box'; fl.style.transformOrigin = '50% 100%'; fl2.style.transform = `scaleY(${(2 - f).toFixed(3)})`; fl2.style.transformBox = 'fill-box'; fl2.style.transformOrigin = '50% 100%'; }
+  // tagline and subline
+  const tg = decel(seg(t, 3.55, 4.4)); tag.style.opacity = tg.toFixed(3); tag.style.transform = `translateY(${(18 * (1 - tg)).toFixed(2)}px)`;
+  const sb = decel(seg(t, 4.15, 4.9)); sub.style.opacity = sb.toFixed(3); sub.style.transform = `translateY(${(12 * (1 - sb)).toFixed(2)}px)`;
+  credit.style.opacity = (0.85 * std(seg(t, 4.9, 5.6))).toFixed(3);
+  // film grain boils at 12 fps
+  turb.setAttribute('seed', String(1 + Math.floor(t * 12) % 7));
+};
+window.ready = Promise.all([document.fonts.ready, new Promise(r => van.complete ? r() : van.onload = r), new Promise(r => word.complete ? r() : word.onload = r)]);
+setT(new URLSearchParams(location.search).has('t') ? +new URLSearchParams(location.search).get('t') : 7.9);
+</script>
+</body>
+</html>

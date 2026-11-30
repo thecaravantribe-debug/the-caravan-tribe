@@ -1,1 +1,4 @@
 .DS_Store
+promo/exports/
+promo/frames_*/
+promo/sting.wav
