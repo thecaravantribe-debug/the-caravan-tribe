@@ -1,6 +1,46 @@
-# The Caravan Tribe — app showcase
+# The Caravan Tribe
 
-Clickable prototype of The Caravan Tribe, the caravan marketplace from Raw Expeditions Pvt. Ltd. It shows both sides of the platform:
+The caravan marketplace from Raw Expeditions Pvt. Ltd.: rent a caravan, book a caravan park, or follow a self-drive Tribe Route across India.
+
+This repo has three parts:
+
+| Folder | What it is |
+|---|---|
+| `web/` | **The real app (v1).** React + TypeScript, installable on phones (PWA). Real accounts, listings, photo uploads, booking requests, host accept/decline, admin approvals. |
+| `supabase/` | The database: tables, access rules, photo storage and sample listings, with tests. |
+| root (`index.html`, `assets/`) | The clickable prototype and design showcase from before the build. Kept for reference and promotion. |
+
+## The real app (`web/`)
+
+**What works in v1**
+
+- Sign in with a 6-digit code sent by email (phone/WhatsApp codes come later: SMS in India needs TRAI DLT registration first).
+- Travellers: browse caravans and parks with search and filters, see live availability, send a booking request with dates, guests, delivery to a park, cancellation option and extras. All prices are all-in (fees and GST included). Trips page with status, UPI payment once accepted, host contact, cancel, and a review after the trip.
+- Hosts: list a caravan or land in four steps with photos (shrunk on the phone before upload), send for review, accept or decline requests with a note, mark payment received and trip completed, block dates, pause a listing.
+- Admin (Raw Expeditions): approve listings or send them back with a note; see all bookings.
+- Every rule is enforced in the database, not just the app: hosts can't publish their own listings, nobody can accept clashing dates, prices can't be changed after a request, reviews only come from completed trips, phone numbers are shared only after acceptance. `npm run test:db` checks 35 of these against a real Postgres.
+
+**Demo mode.** Without Supabase keys the app runs on sample data kept in the browser (sign-in code `123456`, every demo account is also an admin). Sample listings are labelled "Sample" and have no ratings.
+
+**Run it on your Mac**
+
+```
+cd web
+npm install
+npm run dev          # http://localhost:5173
+npm test             # pricing tests
+npm run test:db      # database rules tests
+```
+
+**Go live:** follow [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes: create the Supabase project, paste two SQL files, set the email template, add five values on GitHub). Pushing to `main` then tests, builds and publishes to `https://tpc26.github.io/the-caravan-tribe/`.
+
+**Not in v1 yet** (in rough order): email/WhatsApp alerts to hosts on new requests (until then, watch the Admin page), online payment checkout (Razorpay/Cashfree) and automatic host payouts, phone-number sign-in, host commission plans, the map, route builder and 360° view from the prototype, Hindi.
+
+---
+
+# Prototype and design showcase
+
+Clickable prototype of The Caravan Tribe. It shows both sides of the platform:
 
 - **Traveller app** — sign in with OTP, explore caravans / parks / Tribe Routes, a navigator's-chart map of parks, caravan and park details, dates and guests, review and pay, booking confirmation, trips and profile.
 - **Partner app** — choose how to join (caravan owner or land/park owner), three-step listing flows that mirror the Notion signup forms, review status, dashboard, booking requests (accept / decline), listings and subscription plans.
@@ -71,9 +111,7 @@ python3 -m http.server 8000
 
 then open http://localhost:8000. Opening `index.html` directly also works.
 
-## Publish on GitHub Pages
-
-Push to `main` on https://github.com/TPC26/the-caravan-tribe, then **Settings → Pages → Deploy from a branch → main / (root)**. It goes live at `https://tpc26.github.io/the-caravan-tribe/`.
+The GitHub Pages address now serves the real app (see above). The prototype can still be opened locally or as the single-file `The_Caravan_Tribe.html`.
 
 ## Placeholder numbers to confirm
 

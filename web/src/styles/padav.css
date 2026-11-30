@@ -1,0 +1,123 @@
+/* Padav — The Caravan Tribe design tokens.
+   "A six-ink field journal on a clean booking engine."
+   Palette: Deodar & Clay. Type: Fraunces + Figtree + Mukta (Google Fonts).
+   Contrast ratios from the design-direction report (W3C relative luminance). */
+
+:root, [data-theme="day"], [data-theme="kraft"] {
+  /* six inks */
+  --ink-deodar: #2F5D46;     /* primary: links, selected states, deodar */
+  --ink-forest: #1F2A24;     /* text */
+  --ink-ember: #A84E2A;      /* the ONE saturated colour: main commit action only */
+  --ink-turmeric: #C9962B;   /* fills, badges with dark text, dividers. Never as text on light. */
+  --ink-parchment: #F6F1E7;
+  --ink-indigo: #2B3A67;     /* Kangra border indigo: trust block, sky bands */
+
+  --surface: #F6F1E7;        /* bg parchment */
+  --surface-raised: #FFFDF8; /* cards */
+  --surface-sunk: #ECE4D3;
+  --ink: #1F2A24;            /* 13.18:1 on bg */
+  --ink-muted: #4A5A50;      /* 6.50:1 */
+  --primary: #2F5D46;        /* 6.72:1 as link */
+  --primary-hover: #254A38;
+  --on-primary: #FFFDF8;     /* 7.44:1 on deodar */
+  --ember: #A84E2A;          /* 4.92:1 on bg */
+  --on-ember: #FFFDF8;       /* 5.45:1 */
+  --indigo: #2B3A67;         /* 9.80:1 on bg */
+  --on-indigo: #F6F1E7;
+  --turmeric: #C9962B;
+  --on-turmeric: #1F2A24;    /* 5.57:1 */
+  --accent: #2F5D46;
+  --border: #7E8475;         /* 3.43:1, passes 1.4.11 */
+  --hairline: #E1D8C5;
+  --focus: #2B3A67;
+  --danger: #8E3A1C;
+  --star: #9A6A12;           /* rating star, darker turmeric for 3:1 graphics */
+  --shadow-card: 0 1px 2px rgba(31,42,36,.06), 0 8px 24px -12px rgba(31,42,36,.22);
+  --grain-opacity: .05;
+
+  /* legacy aliases used by older components */
+  --cream: #FFFDF8;
+  --olive-900: #1F3B2D;
+  --moss-600: #2F5D46;
+  --kraft-200: #E9DFC9;
+  --kraft-300: #E4D7BC;
+  --forest-floor: #2B3A67;
+}
+
+/* Campfire night: warm, low-blue, never pure white or black. */
+[data-theme="night"] {
+  --surface: #121814;
+  --surface-raised: #1C251F;
+  --surface-sunk: #0D120F;
+  --ink: #E8E2D4;            /* 13.94:1 */
+  --ink-muted: #B4B9A8;      /* 8.95:1 */
+  --primary: #86B89A;
+  --primary-hover: #9BC8AD;
+  --on-primary: #121814;     /* 8.00:1 */
+  --ember: #E3946A;          /* 7.47:1 */
+  --on-ember: #121814;
+  --indigo: #2B3A67;
+  --on-indigo: #E8E2D4;      /* 8.54:1 */
+  --turmeric: #D9A441;
+  --on-turmeric: #121814;
+  --accent: #86B89A;
+  --border: #5E6B60;         /* 3.21:1 */
+  --hairline: #2A352D;
+  --focus: #D9A441;
+  --danger: #E3946A;
+  --star: #D9A441;
+  --shadow-card: 0 1px 0 rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.8);
+  --grain-opacity: .03;
+  --cream: #E8E2D4;
+  --olive-900: #0D120F;
+  --moss-600: #2F5D46;
+  --kraft-200: #E8E2D4;
+  --kraft-300: #26302A;
+  --forest-floor: #1C251F;
+}
+
+/* Star-gazing: red only, for use outside after dark. No green, cyan or white. */
+[data-theme="stars"] {
+  --surface: #0A0705;
+  --surface-raised: #140D09;
+  --surface-sunk: #070504;
+  --ink: #E39A74;            /* 8.74:1 */
+  --ink-muted: #B5735A;      /* 5.32:1 */
+  --primary: #C9633F;        /* 5.11:1 */
+  --primary-hover: #D9744F;
+  --on-primary: #0A0705;
+  --ember: #C9633F;
+  --on-ember: #0A0705;
+  --indigo: #1E120C;
+  --on-indigo: #E39A74;
+  --turmeric: #94583F;
+  --on-turmeric: #0A0705;
+  --accent: #C9633F;
+  --border: #94583F;         /* 3.56:1 */
+  --hairline: #2A1A12;
+  --focus: #E39A74;
+  --danger: #E39A74;
+  --star: #C9633F;
+  --shadow-card: none;
+  --grain-opacity: 0;
+  --cream: #E39A74;
+  --olive-900: #070504;
+  --moss-600: #94583F;
+  --kraft-200: #E39A74;
+  --kraft-300: #2A1A12;
+  --forest-floor: #140D09;
+}
+[data-theme="stars"] .scene, [data-theme="stars"] .mini-art, [data-theme="stars"] .cmp-art { filter: grayscale(1) sepia(1) hue-rotate(-30deg) saturate(2.2) brightness(.55); }
+
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --radius-sm: 12px;   /* funnel: buttons, inputs */
+  --radius-md: 12px;   /* funnel: cards */
+  --radius-frame: 2px; /* editorial image frames and posters */
+  --radius-pill: 999px;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Figtree", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-deva: "Mukta", "Figtree", sans-serif;
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+}

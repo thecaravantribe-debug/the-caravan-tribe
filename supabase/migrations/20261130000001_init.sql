@@ -201,6 +201,7 @@ create table public.bookings (
   status        text not null default 'requested'
                  check (status in ('requested', 'accepted', 'declined', 'cancelled', 'completed')),
   host_note     text check (char_length(host_note) <= 500),
+  paid_at       timestamptz,                          -- set by the host or admin when the UPI / offline payment arrives
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   constraint dates_ok check (end_date > start_date and end_date - start_date <= 60)
@@ -255,6 +256,9 @@ begin
   new.listing_id := old.listing_id; new.traveller_id := old.traveller_id; new.host_id := old.host_id;
   new.ref := old.ref; new.total := old.total; new.quote := old.quote;
   new.start_date := old.start_date; new.end_date := old.end_date; new.guests := old.guests;
+  if not public.is_privileged() and (auth.uid() is distinct from old.host_id or old.status <> 'accepted') then
+    new.paid_at := old.paid_at;                     -- only the host of an accepted booking records payment
+  end if;
   if new.status = old.status then
     if auth.uid() = old.host_id then new.message := old.message; else new.host_note := old.host_note; end if;
     return new;
@@ -349,6 +353,12 @@ create view public.host_cards with (security_invoker = false) as
   from public.profiles p
   where exists (select 1 from public.listings l where l.host_id = p.id and l.status = 'live');
 
+-- reviews with the author's first name only
+create view public.review_cards with (security_invoker = false) as
+  select r.id, r.booking_id, r.listing_id, r.author_id, r.stars, r.likes, r.body, r.created_at,
+         split_part(p.full_name, ' ', 1) as author_name
+  from public.reviews r join public.profiles p on p.id = r.author_id;
+
 -- booked nights for the public calendar, without revealing who booked
 create view public.unavailable_days with (security_invoker = false) as
   select b.listing_id, d::date as day
@@ -417,7 +427,7 @@ create policy "admins read survey"    on public.survey_responses for select usin
 
 -- grants (Supabase roles)
 grant usage on schema public to anon, authenticated;
-grant select on public.listings, public.listing_photos, public.reviews, public.host_cards, public.unavailable_days to anon, authenticated;
+grant select on public.listings, public.listing_photos, public.reviews, public.review_cards, public.host_cards, public.unavailable_days to anon, authenticated;
 grant insert on public.waitlist, public.survey_responses to anon, authenticated;
 grant select, insert, update, delete on public.listings, public.listing_photos, public.blocked_dates to authenticated;
 grant select, insert, update on public.bookings, public.profiles to authenticated;

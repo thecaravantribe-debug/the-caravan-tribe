@@ -1,7 +1,11 @@
 // Runs the migrations on an in-memory Postgres (PGlite) with Supabase stand-ins and checks the
 // access rules end to end: who can see, create and change what.
 // Usage: node supabase/tests/policies.test.mjs   (needs: npm i @electric-sql/pglite)
-import { PGlite } from '@electric-sql/pglite';
+// PGlite is installed with the web app's dev dependencies (cd web && npm install).
+import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+const req = createRequire(new URL('../../web/package.json', import.meta.url));
+const { PGlite } = await import(pathToFileURL(req.resolve('@electric-sql/pglite')).href);
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +70,10 @@ ok(!!(await fails(() => as(T, () => sql(`insert into public.bookings (listing_id
 ok(!!(await fails(() => as(H, () => sql(`insert into public.bookings (listing_id, traveller_id, host_id, start_date, end_date, guests, total) values ($1, $2, $2, $3, $4, 2, 1)`, [L.id, H, day(30), day(32)])))), 'hosts cannot book their own listing');
 await as(T, () => sql(`update public.bookings set total = 1 where id = $1`, [B1.id]));
 ok((await sql(`select total from public.bookings where id = $1`, [B1.id]))[0].total === 41139, 'the agreed price cannot be edited afterwards');
+await as(T, () => sql(`update public.bookings set paid_at = now() where id = $1`, [B1.id]));
+ok((await sql(`select paid_at from public.bookings where id = $1`, [B1.id]))[0].paid_at === null, 'a traveller cannot mark their own booking as paid');
+await as(H, () => sql(`update public.bookings set paid_at = now() where id = $1`, [B1.id]));
+ok((await sql(`select paid_at from public.bookings where id = $1`, [B1.id]))[0].paid_at !== null, 'the host can record that payment arrived');
 ok((await as(O, () => sql(`select id from public.bookings`))).length === 1, 'people only see their own bookings');
 ok((await as(T, () => sql(`select full_name from public.profiles where id = $1`, [H])))[0]?.full_name === 'Tenzin Norbu', 'after acceptance the traveller can see the host\'s name');
 ok((await as(O, () => sql(`select full_name from public.profiles where id = $1`, [H]))).length === 0, 'strangers cannot see the host\'s details');
@@ -79,6 +87,7 @@ ok(!!(await fails(() => as(T, () => sql(`insert into public.reviews (booking_id,
 await as(A, () => sql(`update public.bookings set status = 'completed' where id = $1`, [B1.id]));
 await as(T, () => sql(`insert into public.reviews (booking_id, listing_id, author_id, stars, body) values ($1, $2, $3, 4, 'Warm at night')`, [B1.id, L.id, T]));
 const r = (await as(null, () => sql(`select rating, review_count from public.listings where id = $1`, [L.id])))[0];
+ok((await as(null, () => sql(`select author_name from public.review_cards`)))[0]?.author_name === 'Aditi', 'reviews show the author\'s first name only');
 ok(Number(r.rating) === 4 && r.review_count === 1, 'a review updates the listing rating');
 ok(!!(await fails(() => as(O, () => sql(`insert into public.reviews (booking_id, listing_id, author_id, stars) values ($1, $2, $3, 1)`, [B1.id, L.id, O])))), 'only the traveller on that trip can review it');
 
