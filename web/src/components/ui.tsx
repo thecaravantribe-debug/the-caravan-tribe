@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { haptic, toggleSaved, useSaved } from '../lib/prefs';
 import { AMENITY_ICON, Icon, Pic, Seal } from '../lib/art';
 import { back, href } from '../lib/app';
 import { addDays, fmtDay, inr, parseDay, quote, today } from '../lib/pricing';
@@ -42,25 +43,87 @@ export function StatusPill({ s }: { s: BookingStatus | ListingStatus }) {
   return <span className={'pill st-' + s}>{STATUS_TEXT[s]}</span>;
 }
 
-export function ListingCard({ l, nights = 4 }: { l: Listing; nights?: number }) {
-  const q = quote({ listing: l, nights });
-  const where = l.kind === 'caravan' ? l.place.split(',')[0] : l.place.split(',').slice(-1)[0].trim();
+export function SaveButton({ id, title, className = '' }: { id: string; title: string; className?: string }) {
+  const saved = useSaved().includes(id);
   return (
-    <a className="card" href={href('l/' + l.id)} aria-label={l.title}>
-      <div className="card-media"><Pic listing={l} credit />
+    <button type="button" className={'save-btn' + (saved ? ' on' : '') + (className ? ' ' + className : '')} aria-pressed={saved} aria-label={(saved ? 'Remove ' : 'Save ') + title}
+      onClick={e => { e.preventDefault(); e.stopPropagation(); haptic(toggleSaved(id) ? 'success' : 'tap'); }}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></svg>
+    </button>
+  );
+}
+
+// All prices shown are all-in. Cards show the per-night share of a 4-night all-in total, and the total itself.
+export function ListingCard({ l, nights = 4, variant }: { l: Listing; nights?: number; variant?: 'rail' }) {
+  const q = quote({ listing: l, nights });
+  const perNight = Math.round(q.total / nights);
+  const where = l.kind === 'caravan' ? l.place.split(',')[0] : l.place.split(',').slice(-2)[0].trim();
+  return (
+    <a className={'card lcard' + (variant ? ' ' + variant : '')} href={href('l/' + l.id)} aria-label={l.title} onClick={() => haptic()}>
+      <div className="card-media"><Pic listing={l} credit={!variant} />
         <span className="badge">{l.kind === 'caravan' ? l.caravan_type : l.place_kind}</span>
+        <SaveButton id={l.id} title={l.title} />
         {l.is_sample && <span className="badge sample">Sample</span>}
-        {l.kind === 'park' && l.spots ? <span className="spots">{l.spots} pitches</span> : null}
       </div>
       <div className="card-body">
         <div className="row between"><p className="eyebrow">{where}</p><Stars rating={l.rating} count={l.review_count} /></div>
         <h3>{l.title}</h3>
         {l.kind === 'caravan'
-          ? <p className="meta"><Icon name="bed" size={15} /> Sleeps {l.sleeps} · {l.use_modes.map(m => (m === 'self_drive' ? 'Self drive' : 'Delivered')).join(' or ')}</p>
-          : <p className="amen-row">{l.amenities.slice(0, 6).map(a => <span key={a} title={a}><Icon name={AMENITY_ICON[a] || 'check'} size={16} /></span>)}{l.amenities.length > 6 && <span className="muted">+{l.amenities.length - 6}</span>}</p>}
-        <div className="allin"><b>{inr(q.total)} <small>total</small></b><small>{nights} nights · {inr(l.rate)} a night · fees and GST included</small></div>
+          ? <p className="meta">Sleeps {l.sleeps} · {l.use_modes.map(m => (m === 'self_drive' ? 'Self drive' : 'Delivered')).join(' or ')}</p>
+          : <p className="amen-row">{l.amenities.slice(0, 5).map(a => <span key={a} title={a}><Icon name={AMENITY_ICON[a] || 'check'} size={16} /></span>)}{l.amenities.length > 5 && <span className="muted">+{l.amenities.length - 5}</span>}{l.spots ? <span className="muted"> · {l.spots} pitches</span> : null}</p>}
+        <p className="price"><b>{inr(perNight)}</b> <span>night, all-in</span></p>
+        <small className="price-sub">{inr(q.total)} for {nights} nights incl. fees and GST</small>
       </div>
     </a>
+  );
+}
+
+export function SkeletonCards({ n = 3, rail }: { n?: number; rail?: boolean }) {
+  return <>{Array.from({ length: n }, (_, i) => (
+    <div key={i} className={'card lcard skel' + (rail ? ' rail' : '')} aria-hidden="true"><div className="card-media" /><div className="card-body"><i style={{ width: '40%' }} /><i style={{ width: '75%', height: 18 }} /><i style={{ width: '55%' }} /><i style={{ width: '35%', height: 16 }} /></div></div>
+  ))}</>;
+}
+
+// Horizontal, swipeable row of cards on phones; a grid on wide screens.
+export function Rail({ children, label }: { children: ReactNode; label: string }) {
+  return <div className="rail-row" role="list" aria-label={label}>{children}</div>;
+}
+
+// Swipeable photo gallery with dots. Falls back to the illustration when there are no photos.
+export function Gallery({ listing, h = 320 }: { listing: Listing; h?: number }) {
+  const [i, setI] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const photos = listing.photos;
+  if (photos.length <= 1) return <Pic listing={listing} h={h} credit eager w={1400} />;
+  const goTo = (n: number) => { const el = ref.current; if (el) el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); };
+  return (
+    <div className="gallery">
+      <div className="gallery-track" ref={ref} onScroll={e => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / el.clientWidth)); }}>
+        {photos.map((p, n) => <div key={p.id} className="gallery-slide"><Pic listing={{ ...listing, photos: [p] }} h={h} credit eager={n === 0} w={1400} /></div>)}
+      </div>
+      <div className="gallery-dots" role="tablist" aria-label="Photos">{photos.map((p, n) => <button key={p.id} role="tab" aria-selected={n === i} aria-label={`Photo ${n + 1} of ${photos.length}`} className={n === i ? 'on' : ''} onClick={() => goTo(n)} />)}</div>
+      <span className="gallery-count">{i + 1} / {photos.length}</span>
+    </div>
+  );
+}
+
+// Bottom sheet on phones, centred panel on wide screens.
+export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose(): void; title: string; children: ReactNode; footer?: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="sheet-wrap" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
+        <div className="sheet-grab" aria-hidden="true" />
+        <header className="sheet-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button></header>
+        <div className="sheet-body">{children}</div>
+        {footer && <footer className="sheet-foot">{footer}</footer>}
+      </div>
+    </div>
   );
 }
 

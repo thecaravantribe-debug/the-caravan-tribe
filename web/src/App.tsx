@@ -7,6 +7,7 @@ import { Listing } from './screens/Listing';
 import { ListingEditor } from './screens/ListingEditor';
 import { Admin, Help, Join, Profile, RouteDetail, Routes } from './screens/More';
 import { Request } from './screens/Request';
+import { Saved } from './screens/Saved';
 import { SignIn } from './screens/SignIn';
 import { Trip, Trips } from './screens/Trips';
 
@@ -36,6 +37,7 @@ export function App() {
     case 'route': page = <RouteDetail id={b} />; break;
     case 'help': page = <Help />; break;
     case 'join': page = <Join />; break;
+    case 'saved': page = <Saved />; break;
   }
   return <Shell route={route}>{page || <Home />}</Shell>;
 }

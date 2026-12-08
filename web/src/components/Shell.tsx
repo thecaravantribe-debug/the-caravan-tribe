@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Icon, Logo, Seal } from '../lib/art';
 import { go, href, useApp, type Route } from '../lib/app';
 import { api } from '../lib/api';
+import { haptic } from '../lib/prefs';
 
 const RAW_LOGO = './img/raw-expeditions-logo.png';
 const initials = (name: string, email: string | null) =>
@@ -16,6 +17,7 @@ function section(r: Route): string {
   if (p === 'host') return 'host';
   if (p === 'admin') return 'admin';
   if (p === 'profile') return 'profile';
+  if (p === 'saved') return 'saved';
   return p || 'home';
 }
 
@@ -23,6 +25,12 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const { session, profile } = useApp();
   const main = useRef<HTMLElement>(null);
   const sec = section(route);
+  const [overHero, setOverHero] = useState(true);
+  useEffect(() => {
+    const el = main.current; if (!el) return;
+    const f = () => setOverHero(el.scrollTop < 260);
+    f(); el.addEventListener('scroll', f, { passive: true }); return () => el.removeEventListener('scroll', f);
+  }, [route.raw]);
 
   // Pages with a commit action (.cta-bar) get the two-column layout; observe because data loads later.
   useLayoutEffect(() => {
@@ -43,15 +51,17 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const links: [string, string, string][] = [['explore', 'Caravans', 'explore'], ['parks', 'Parks', 'explore?kind=park'], ['routes', 'Routes', 'routes'], ['trips', 'Trips', 'trips']];
   if (profile?.is_host) links.push(['host', 'Hosting', 'host']);
   if (profile?.is_admin) links.push(['admin', 'Admin', 'admin']);
-  const tabs: [string, string, string, string][] = [['explore', 'Explore', 'compass', 'explore'], ['trips', 'Trips', 'trips', 'trips'], ['host', 'Host', 'home', 'host'], ['profile', session ? 'Profile' : 'Sign in', 'user', session ? 'profile' : 'signin']];
-  const showTabs = sec !== 'home' && route.path[0] !== 'request' && route.path[0] !== 'signin';
+  const tabs: [string, string, string, string][] = [['home', 'Explore', 'compass', ''], ['saved', 'Saved', 'heart', 'saved'], ['trips', 'Trips', 'trips', 'trips'], ['host', 'Host', 'home', 'host'], ['profile', session ? 'Profile' : 'Sign in', 'user', session ? 'profile' : 'signin']];
+  const p0 = route.path[0] || '';
+  const showTabs = !['request', 'signin', 'l', 'route'].includes(p0) && !(p0 === 'host' && route.path[1]);
+  const immersive = p0 === 'l' || p0 === 'route';   // full-bleed pages: no top bar on phones
 
   return (
     <div className="stage">
-      <div className="device">
+      <div className={'device' + (immersive ? ' immersive' : '') + (sec === 'home' ? ' home-page' : '') + (sec === 'home' && overHero ? ' at-home' : '')}>
         <header id="topnav" className="topnav">
           <div className="topnav-in">
-            <a className="topnav-logo" href={href('')} aria-label="The Caravan Tribe home"><Logo size={34} /></a>
+            <a className="topnav-logo" href={href('')} aria-label="The Caravan Tribe home"><span className="logo-dark"><Logo size={34} /></span><span className="logo-light"><Logo size={34} light /></span></a>
             <span className="topnav-by" aria-label="A Raw Expeditions company">by <img src={RAW_LOGO} alt="Raw Expeditions" width={54} height={28} /></span>
             <nav className="topnav-links" aria-label="Main">
               {links.map(([k, l, to]) => <a key={k} href={href(to)} className={sec === k ? 'on' : ''} aria-current={sec === k ? 'page' : undefined}>{l}</a>)}
@@ -73,7 +83,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         {showTabs && (
           <nav id="tabbar" className="tabbar" aria-label="App">
             {tabs.map(([k, l, ic, to]) => (
-              <button key={k} className={sec === k ? 'on' : ''} aria-current={sec === k ? 'page' : undefined} onClick={() => go(to)}><Icon name={ic} size={22} /><span>{l}</span></button>
+              <button key={k} className={(sec === k || (k === 'home' && ['explore', 'parks', 'routes'].includes(sec))) ? 'on' : ''} aria-current={sec === k ? 'page' : undefined} onClick={() => { haptic(); go(to); }}>{ic === 'heart' ? <HeartIcon /> : <Icon name={ic} size={22} />}<span>{l}</span></button>
             ))}
           </nav>
         )}
@@ -108,6 +118,7 @@ export function Footer() {
         {col('Help', [['Help and contact', 'help'], ['Join the tribe', 'join'], ['Terms', 'help#terms'], ['Privacy', 'help#privacy']])}
         <div className="sf-company"><img src={RAW_LOGO} alt="Raw Expeditions" width={120} height={62} />
           <p><b>The Caravan Tribe is a Raw Expeditions company.</b><br />Raw Expeditions Pvt. Ltd. · WeWork Enam Sambhav, C-20, G Block, BKC, Bandra East, Mumbai 400051<br />Base: Bir, Himachal Pradesh · <a href="mailto:wishwas@rawexpeditions.com">wishwas@rawexpeditions.com</a></p></div>
+        <nav className="sf-mini" aria-label="More">{([['Help', 'help'], ['Host with us', 'host'], ['Join the tribe', 'join'], ['Terms', 'help#terms'], ['Privacy', 'help#privacy']] as const).map(([l, to]) => <a key={l} href={href(to)}>{l}</a>)}</nav>
         <p className="sf-legal">© {new Date().getFullYear()} Raw Expeditions Pvt. Ltd. Listings marked "Sample" are examples and cannot be booked for real. Sample photos are from Unsplash and credited on each image.</p>
       </div>
     </footer>
@@ -146,4 +157,8 @@ function Intro() {
       <div className="splash-bar"><span style={{ width: pct.toFixed(1) + '%' }} /></div>
     </div>
   );
+}
+
+function HeartIcon() {
+  return <span style={{ display: 'inline-flex' }} aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></svg></span>;
 }

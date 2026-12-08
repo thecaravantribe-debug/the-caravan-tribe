@@ -7,6 +7,7 @@ import { resetDemo } from '../lib/api-demo';
 import { inr, shortDate } from '../lib/pricing';
 import { AppBar, Empty, ErrorBox, Loading, StatusPill } from '../components/ui';
 import { toPhone } from './SignIn';
+import { getTheme, setTheme, type ThemePref } from '../lib/prefs';
 import { waLink } from './Trips';
 import type { Listing } from '../lib/types';
 
@@ -111,6 +112,7 @@ export function Profile() {
   const [name, setName] = useState(profile?.full_name || '');
   const [phone, setPhone] = useState(profile?.phone?.replace(/^\+91/, '') || '');
   const [city, setCity] = useState(profile?.city || '');
+  const [theme, setThemeState] = useState<ThemePref>(getTheme);
   return (
     <>
       <div className="me-head"><span className="avatar big">{(profile?.full_name || session?.email || '?')[0].toUpperCase()}</span>
@@ -122,7 +124,11 @@ export function Profile() {
           <label className="field"><span>City</span><input type="text" value={city} maxLength={80} onChange={e => setCity(e.target.value)} /></label>
           <button className="btn primary block" disabled={busy}>Save</button>
         </form>
+        <div className="field"><span>Appearance</span>
+          <div className="seg-pills" role="radiogroup" aria-label="Appearance">{([['auto', 'Match phone'], ['day', 'Day'], ['night', 'Campfire (dark)']] as [ThemePref, string][]).map(([k, l]) => (
+            <button key={k} role="radio" aria-checked={theme === k} className={theme === k ? 'on' : ''} onClick={() => { setTheme(k); setThemeState(k); }}>{l}</button>))}</div></div>
         <ul className="menu">
+          <li><button onClick={() => go('saved')}><Icon name="star" size={22} /><span>Saved</span><Icon name="chevron" size={18} /></button></li>
           <li><button onClick={() => go('trips')}><Icon name="trips" size={22} /><span>Your trips</span><Icon name="chevron" size={18} /></button></li>
           <li><button onClick={() => go('host')}><Icon name="home" size={22} /><span>Hosting<small>{profile?.is_host ? 'Your listings and requests' : 'List a caravan or land'}</small></span><Icon name="chevron" size={18} /></button></li>
           {profile?.is_admin && <li><button onClick={() => go('admin')}><Icon name="shield" size={22} /><span>Admin</span><Icon name="chevron" size={18} /></button></li>}

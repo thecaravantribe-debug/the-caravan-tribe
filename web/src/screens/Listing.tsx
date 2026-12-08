@@ -1,18 +1,24 @@
-import { useState } from 'react';
-import { AMENITIES, AMENITY_ICON, Icon, Pic } from '../lib/art';
+import { useEffect, useState } from 'react';
+import { AMENITIES, AMENITY_ICON, Icon } from '../lib/art';
 import { back, go, href, useApp, useLoad } from '../lib/app';
+import { haptic, sharePage } from '../lib/prefs';
 import { api } from '../lib/api';
 import { addDays, inr, quote, shortDate, today } from '../lib/pricing';
-import { ErrorBox, Loading, StatusPill, Stars, TrustBlock } from '../components/ui';
+import { ErrorBox, Gallery, Loading, SaveButton, StatusPill, Stars, TrustBlock } from '../components/ui';
 import type { Listing as L } from '../lib/types';
 
 export function Listing({ id }: { id: string }) {
-  const { session } = useApp();
+  const { session, toast } = useApp();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById('screen'); if (!el) return;
+    const f = () => setScrolled(el.scrollTop > 240);
+    el.addEventListener('scroll', f, { passive: true }); return () => el.removeEventListener('scroll', f);
+  }, []);
   const { data, error, loading, reload } = useLoad(async () => {
     const [l, reviews, un] = await Promise.all([api.getListing(id), api.reviews(id), api.unavailableDays(id)]);
     return { l, reviews, un: new Set(un) };
   }, [id]);
-  const [photo, setPhoto] = useState(0);
   if (loading && !data) return <Loading />;
   if (error) return <div className="pad"><ErrorBox msg={error} retry={reload} /></div>;
   const l = data?.l;
@@ -21,20 +27,25 @@ export function Listing({ id }: { id: string }) {
   const caravan = l.kind === 'caravan';
   const nextFree = firstFreeRun(data!.un, 2);
   const q = quote({ listing: l, nights: 2 });
-  const shown = { ...l, photos: l.photos.length ? [l.photos[photo] || l.photos[0]] : [] };
+  const share = async () => { haptic(); const r = await sharePage(l.title, `${l.title} on The Caravan Tribe`); if (r === 'copied') toast('Link copied'); };
 
   return (
     <>
+      <div className={'detail-bar' + (scrolled ? ' show' : '')}>
+        <button className="icon-btn" onClick={() => back('explore')} aria-label="Back"><Icon name="back" size={22} /></button>
+        <b>{l.title}</b>
+        <button className="icon-btn" onClick={share} aria-label="Share"><Icon name="send" size={20} /></button>
+        <SaveButton id={l.id} title={l.title} className="flat" />
+      </div>
       <div className="hero-media">
-        <Pic listing={shown} h={300} credit eager w={1400} />
+        <Gallery listing={l} h={320} />
         <button className="icon-btn float left" onClick={() => back('explore')} aria-label="Back"><Icon name="back" size={22} /></button>
+        <div className="float-actions">
+          <button className="icon-btn float-btn" onClick={share} aria-label="Share"><Icon name="send" size={20} /></button>
+          <SaveButton id={l.id} title={l.title} />
+        </div>
         {l.is_sample && <span className="badge sample hero-sample">Sample listing</span>}
       </div>
-      {l.photos.length > 1 && (
-        <div className="thumbs scroll-x" aria-label="Photos">
-          {l.photos.map((p, i) => <button key={p.id} className={i === photo ? 'on' : ''} onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`}><img src={p.url} alt="" loading="lazy" /></button>)}
-        </div>
-      )}
       <div className="pad detail">
         {mine && <div className="note"><Icon name="key" size={18} /><p>This is your listing ({<StatusPill s={l.status} />}). <a className="link inline" href={href('host/edit/' + l.id)}>Edit it</a></p></div>}
         <p className="eyebrow">{caravan ? `${l.caravan_type} · ${l.place}` : l.place_kind}</p>
@@ -89,7 +100,7 @@ export function Listing({ id }: { id: string }) {
         )) : <p className="muted">No reviews yet. Reviews come only from completed trips.</p>}
       </div>
       <div className="cta-bar">
-        <div><b>{inr(q.total)}</b> <small>for 2 nights</small><small className="muted block">{inr(l.rate)} a night · fees and GST included</small></div>
+        <div><b>{inr(q.total)}</b> <small>for 2 nights</small><small className="muted block">{inr(Math.round(q.total / 2))} a night, all-in (fees and GST included)</small></div>
         {mine ? <a className="btn secondary" href={href('host/edit/' + l.id)}>Edit listing</a>
           : <button className="btn primary" onClick={() => go('request/' + l.id)} disabled={l.status !== 'live'}>{l.is_sample ? 'Try a request' : 'Request to book'}</button>}
       </div>
