@@ -3,6 +3,7 @@ import { Icon, Logo, Seal } from '../lib/art';
 import { go, href, useApp, type Route } from '../lib/app';
 import { api } from '../lib/api';
 import { haptic } from '../lib/prefs';
+import { APK_URL, isAndroidBrowser } from '../lib/native';
 
 const RAW_LOGO = './img/raw-expeditions-logo.png';
 const initials = (name: string, email: string | null) =>
@@ -26,6 +27,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
   const main = useRef<HTMLElement>(null);
   const sec = section(route);
   const [overHero, setOverHero] = useState(true);
+  useEffect(() => { window.dispatchEvent(new CustomEvent('tct-hero', { detail: sec === 'home' && overHero })); }, [sec, overHero]);
   useEffect(() => {
     const el = main.current; if (!el) return;
     const f = () => setOverHero(el.scrollTop < 260);
@@ -118,6 +120,7 @@ export function Footer() {
         {col('Help', [['Help and contact', 'help'], ['Join the tribe', 'join'], ['Terms', 'help#terms'], ['Privacy', 'help#privacy']])}
         <div className="sf-company"><img src={RAW_LOGO} alt="Raw Expeditions" width={120} height={62} />
           <p><b>The Caravan Tribe is a Raw Expeditions company.</b><br />Raw Expeditions Pvt. Ltd. · WeWork Enam Sambhav, C-20, G Block, BKC, Bandra East, Mumbai 400051<br />Base: Bir, Himachal Pradesh · <a href="mailto:wishwas@rawexpeditions.com">wishwas@rawexpeditions.com</a></p></div>
+        {isAndroidBrowser && <a className="btn primary get-app" href={APK_URL}>Get the Android app</a>}
         <nav className="sf-mini" aria-label="More">{([['Help', 'help'], ['Host with us', 'host'], ['Join the tribe', 'join'], ['Terms', 'help#terms'], ['Privacy', 'help#privacy']] as const).map(([l, to]) => <a key={l} href={href(to)}>{l}</a>)}</nav>
         <p className="sf-legal">© {new Date().getFullYear()} Raw Expeditions Pvt. Ltd. Listings marked "Sample" are examples and cannot be booked for real. Sample photos are from Unsplash and credited on each image.</p>
       </div>

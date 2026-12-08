@@ -38,11 +38,12 @@ export function watchSystemTheme() {
 }
 
 // ---------- tap feedback: a short buzz on phones that support it ----------
-export function haptic(kind: 'tap' | 'success' | 'warn' = 'tap') {
+type HapticKind = 'tap' | 'success' | 'warn';
+let nativeHaptics: ((k: HapticKind) => void) | null = null;
+export function setNativeHaptics(fn: (k: HapticKind) => void) { nativeHaptics = fn; }
+export function haptic(kind: HapticKind = 'tap') {
   try {
-    const cap = (window as any).Capacitor;
-    const H = cap?.Plugins?.Haptics;
-    if (H) { kind === 'tap' ? H.impact({ style: 'LIGHT' }) : H.notification({ type: kind === 'success' ? 'SUCCESS' : 'WARNING' }); return; }
+    if (nativeHaptics) { nativeHaptics(kind); return; }
     navigator.vibrate?.(kind === 'tap' ? 8 : kind === 'success' ? [10, 40, 18] : 30);
   } catch { /* no vibration */ }
 }

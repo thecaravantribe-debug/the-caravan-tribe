@@ -6,7 +6,7 @@ This repo has three parts:
 
 | Folder | What it is |
 |---|---|
-| `web/` | **The real app (v1).** React + TypeScript, installable on phones (PWA). Real accounts, listings, photo uploads, booking requests, host accept/decline, admin approvals. |
+| `web/` | **The real app (v1).** React + TypeScript. Runs as a website (installable PWA) and as an Android app (`web/android`). Real accounts, listings, photo uploads, booking requests, host accept/decline, admin approvals. |
 | `supabase/` | The database: tables, access rules, photo storage and sample listings, with tests. |
 | root (`index.html`, `assets/`) | The clickable prototype and design showcase from before the build. Kept for reference and promotion. |
 
@@ -28,9 +28,12 @@ This repo has three parts:
 cd web
 npm install
 npm run dev          # http://localhost:5173
+npm run android      # build and open the Android project (needs Android Studio)
 npm test             # pricing tests
 npm run test:db      # database rules tests
 ```
+
+**Android app:** `web/android/` wraps the same app with Capacitor. GitHub builds the APK on every push and publishes it as a release; see [`docs/ANDROID.md`](docs/ANDROID.md) for installing, signing and the Play Store.
 
 **Go live:** follow [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes: create the Supabase project, paste two SQL files, set the email template, add five values on GitHub). Pushing to `main` then tests, builds and publishes to `https://tpc26.github.io/the-caravan-tribe/`.
 
