@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Shell } from './components/Shell';
-import { RequireSignIn, useApp, useRoute } from './lib/app';
+import { go, RequireSignIn, useApp, useRoute } from './lib/app';
 import { Explore } from './screens/Explore';
 import { Home } from './screens/Home';
 import { HostCalendar, HostHome, HostIntro } from './screens/Host';
@@ -13,7 +14,11 @@ import { Trip, Trips } from './screens/Trips';
 
 export function App() {
   const route = useRoute();
-  const { session, ready } = useApp();
+  const { session, ready, profile } = useApp();
+  // Someone who signed in by tapping the email link lands here without a name yet: ask for it once.
+  useEffect(() => {
+    if (session && profile && !profile.full_name && route.path[0] !== 'signin') go('signin?next=' + encodeURIComponent(route.raw.startsWith('access_token') ? 'explore' : route.raw || 'explore'));
+  }, [session, profile, route.raw]); // eslint-disable-line react-hooks/exhaustive-deps
   const [a, b, c] = route.path;
   const here = route.raw;
   let page;

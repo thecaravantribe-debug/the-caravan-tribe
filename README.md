@@ -33,7 +33,7 @@ npm test             # pricing tests
 npm run test:db      # database rules tests
 ```
 
-**Android app:** `web/android/` wraps the same app with Capacitor. GitHub builds the APK on every push and publishes it as a release; see [`docs/ANDROID.md`](docs/ANDROID.md) for installing, signing and the Play Store.
+**Android app:** `web/android/` wraps the same app with Capacitor. GitHub builds the APK on every push and publishes it as a release; see [`docs/ANDROID.md`](docs/ANDROID.md) for installing, signing and the Play Store. iPhone: add the website to the home screen now; `web/ios/` is ready for an App Store build later ([`docs/IPHONE.md`](docs/IPHONE.md)).
 
 **Go live:** follow [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes: create the Supabase project, paste two SQL files, set the email template, add five values on GitHub). Pushing to `main` then tests, builds and publishes to `https://thecaravantribe-debug.github.io/the-caravan-tribe/`.
 

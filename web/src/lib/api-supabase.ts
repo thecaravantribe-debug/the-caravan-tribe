@@ -43,7 +43,11 @@ export function createSupabaseApi(url: string, key: string): Api {
       return () => data.subscription.unsubscribe();
     },
     async sendCode(email) {
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      // The email carries a 6-digit code (custom template) or a sign-in link (Supabase's default template).
+      // The link brings people back to this page; in the Android app it opens the website instead.
+      const native = !!(window as any).Capacitor?.isNativePlatform?.();
+      const back = native ? undefined : location.origin + location.pathname;
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: back } });
       if (error) throw error;
     },
     async verifyCode(email, code) {

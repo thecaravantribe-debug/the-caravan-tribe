@@ -207,3 +207,4 @@ a.card:active { transform: scale(.985); }
 /* home on phones: the hero sits under the transparent bar; once scrolled the bar is solid again */
 @media (max-width: 900px) { .device.home-page > .screen > .home-hero { min-height: 500px; } }
 .get-app { margin: 4px 0 8px; }
+.ios-hint { color: #E8E2D4; font-size: 14px; line-height: 21px; }

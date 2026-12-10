@@ -44,7 +44,7 @@ export function SignIn({ route }: { route: Route }) {
         {step === 'email' && <>
           <p className="eyebrow">Sign in or create an account</p>
           <h2 className="h-display">Your email</h2>
-          <p className="muted">We'll email you a 6-digit code. No password to remember.</p>
+          <p className="muted">We'll email you a code and a sign-in link. No password to remember.</p>
           <form onSubmit={e => { e.preventDefault(); send(); }}>
             <label className="field"><span>Email address</span>
               <input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></label>
@@ -56,7 +56,7 @@ export function SignIn({ route }: { route: Route }) {
         {step === 'code' && <>
           <p className="eyebrow">Check your inbox</p>
           <h2 className="h-display">Enter the code</h2>
-          <p className="muted">Sent to <b>{email}</b>. It can take a minute; check spam too.</p>
+          <p className="muted">Sent to <b>{email}</b>. Enter the 6-digit code, or just tap the sign-in link in the email. It can take a minute; check spam too.</p>
           <form onSubmit={e => { e.preventDefault(); verify(); }}>
             <label className="field"><span>6-digit code</span>
               <input ref={codeRef} className="code-in" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}

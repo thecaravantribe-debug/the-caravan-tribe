@@ -7,6 +7,8 @@ import { setNativeHaptics } from './prefs';
 export const isNative = Capacitor.isNativePlatform();
 export const APK_URL = 'https://github.com/thecaravantribe-debug/the-caravan-tribe/releases/latest/download/caravan-tribe.apk';
 export const isAndroidBrowser = !isNative && /Android/i.test(navigator.userAgent);
+// iPhone/iPad in a browser, not already opened from the home screen
+export const isIosBrowser = !isNative && /iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator as any).standalone;
 
 export function initNative() {
   if (!isNative) return;
