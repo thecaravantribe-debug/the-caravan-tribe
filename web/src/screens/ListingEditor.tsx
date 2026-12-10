@@ -2,7 +2,7 @@
 // Saves as a draft at each step, so nothing is lost if the host leaves halfway.
 import { useEffect, useRef, useState } from 'react';
 import { AMENITIES, AMENITY_ICON, CARAVAN_TYPES, FEATURE_IDEAS, Icon, PLACE_KINDS, REGIONS } from '../lib/art';
-import { go, useAction, useLoad, type Route } from '../lib/app';
+import { go, useAction, useApp, useLoad, type Route } from '../lib/app';
 import { api } from '../lib/api';
 import { inr, quote } from '../lib/pricing';
 import { AppBar, ErrorBox, Loading, StatusPill } from '../components/ui';
@@ -36,6 +36,7 @@ function PickKind() {
 
 function Form({ initial, kind, reload }: { initial: Listing | null; kind: Kind; reload(): void }) {
   const { busy, run } = useAction();
+  const { profile, refreshProfile } = useApp();
   const [step, setStep] = useState(0);
   const [d, setD] = useState<ListingDraft>(() => (initial ? { ...initial } : blank(kind)));
   const [savedId, setSavedId] = useState(initial?.id);
@@ -66,6 +67,7 @@ function Form({ initial, kind, reload }: { initial: Listing | null; kind: Kind; 
     const saved = await run(() => api.saveListing(payload));
     if (!saved) return null;
     setSavedId(saved.id); setPhotos(saved.photos);
+    if (!profile?.is_host) refreshProfile();
     if (andSubmit && (saved.status === 'draft' || saved.status === 'rejected')) {
       if (!(await run(() => api.setListingStatus(saved.id, 'submitted').then(() => true), 'Sent for review'))) return null;
     }

@@ -64,7 +64,7 @@ export function createDemoApi(): Api {
   const withPhotos = (l: Listing): Listing => ({
     ...l,
     photos: db.photos.filter(p => p.listing_id === l.id).sort((a, b) => a.position - b.position),
-    host_name: db.profiles[l.host_id]?.full_name.split(' ')[0],
+    host_name: l.is_sample ? 'Raw Expeditions' : db.profiles[l.host_id]?.full_name.split(' ')[0],
   });
   const listingOf = (id: string) => db.listings.find(l => l.id === id);
   const taken = (lid: string, start: string, end: string, ignore?: string) =>
@@ -218,7 +218,7 @@ export function createDemoApi(): Api {
       };
       db.bookings.push(b);
       // Sample listings have no real host: in the demo, Raw Expeditions accepts after a moment.
-      if (l!.host_id === SAMPLE_HOST) setTimeout(() => { if (b.status === 'requested' && !taken(b.listing_id, b.start_date, b.end_date, b.id)) { b.status = 'accepted'; b.host_note = 'Demo: sample listings are accepted automatically.'; save(); } }, 4000);
+      if (l!.host_id === SAMPLE_HOST) setTimeout(() => { if (b.status === 'requested' && !taken(b.listing_id, b.start_date, b.end_date, b.id)) { b.status = 'accepted'; b.host_note = 'Sample host: pickup from 10 am at the base. Call when you are 30 minutes away.'; save(); } }, 4000);
       save(); return decorate(b);
     },
     async myTrips() { const id = me(); return db.bookings.filter(b => b.traveller_id === id).sort((a, b) => b.start_date.localeCompare(a.start_date)).map(decorate); },

@@ -47,6 +47,7 @@ export function Listing({ id }: { id: string }) {
         {l.is_sample && <span className="badge sample hero-sample">Sample listing</span>}
       </div>
       <div className="pad detail">
+        {l.is_sample && api.mode === 'supabase' && <div className="note"><Icon name="bulb" size={18} /><p><b>This is an example listing</b> to show how The Caravan Tribe works. Real caravans and parks open soon. <a className="link inline" href={href('join')}>Get notified</a></p></div>}
         {mine && <div className="note"><Icon name="key" size={18} /><p>This is your listing ({<StatusPill s={l.status} />}). <a className="link inline" href={href('host/edit/' + l.id)}>Edit it</a></p></div>}
         <p className="eyebrow">{caravan ? `${l.caravan_type} · ${l.place}` : l.place_kind}</p>
         <h2 className="h-display">{l.title}</h2>
@@ -102,7 +103,9 @@ export function Listing({ id }: { id: string }) {
       <div className="cta-bar">
         <div><b>{inr(q.total)}</b> <small>for 2 nights</small><small className="muted block">{inr(Math.round(q.total / 2))} a night, all-in (fees and GST included)</small></div>
         {mine ? <a className="btn secondary" href={href('host/edit/' + l.id)}>Edit listing</a>
-          : <button className="btn primary" onClick={() => go('request/' + l.id)} disabled={l.status !== 'live'}>{l.is_sample ? 'Try a request' : 'Request to book'}</button>}
+          : l.is_sample && api.mode === 'supabase'
+            ? <button className="btn primary" disabled title="Sample listings are examples">Sample: not bookable</button>
+            : <button className="btn primary" onClick={() => go('request/' + l.id)} disabled={l.status !== 'live'}>{l.is_sample ? 'Try a request' : 'Request to book'}</button>}
       </div>
     </>
   );

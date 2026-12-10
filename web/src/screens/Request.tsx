@@ -32,6 +32,7 @@ export function Request({ id }: { id: string }) {
   if (loading && !data) return <Loading />;
   if (error) return <div className="pad"><ErrorBox msg={error} retry={reload} /></div>;
   if (!l) return <div className="pad"><ErrorBox msg="This listing isn't taking requests right now." /></div>;
+  if (l.is_sample && api.mode === 'supabase') return <><AppBar title="Request" backTo={'l/' + id} /><div className="pad"><ErrorBox msg="This is an example listing, so it can't be booked. Real caravans and parks open soon." /><a className="btn secondary block" href="#/join">Get notified</a></div></>;
   if (session?.userId === l.host_id) return <><AppBar title="Request" /><div className="pad"><ErrorBox msg="This is your own listing, so you can't book it." /></div></>;
 
   const pick = (day: string) => setD(x => {

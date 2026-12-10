@@ -208,3 +208,20 @@ a.card:active { transform: scale(.985); }
 @media (max-width: 900px) { .device.home-page > .screen > .home-hero { min-height: 500px; } }
 .get-app { margin: 4px 0 8px; }
 .ios-hint { color: #E8E2D4; font-size: 14px; line-height: 21px; }
+
+/* ---------- bug fixes (Dec 2026 test pass) ---------- */
+/* the toast must never swallow taps meant for the buttons under it */
+.toast { pointer-events: none; }
+/* profile menu: icons keep their size, the label takes the rest of the row */
+.menu button > span[aria-hidden] { flex: none; }
+.menu button > span:not([aria-hidden]) { text-align: left; }
+/* host intro on wide screens: picture beside the words, not a giant banner */
+@media (min-width: 901px) {
+  a.role { flex-direction: row; align-items: stretch; }
+  a.role .role-art { flex: 0 0 240px; height: auto; min-height: 130px; position: relative; }
+  a.role .role-art .pic { position: absolute; inset: 0; }
+  a.role > div:last-child { display: flex; flex-direction: column; justify-content: center; }
+  body.web .screen > .role-hero { max-width: none; height: 300px; }
+}
+/* phone toast sits above the tab bar, not on it */
+@media (max-width: 900px) { .toast { bottom: calc(88px + env(safe-area-inset-bottom)); } }

@@ -25,7 +25,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     if (!ids.length) return ls;
     const cards = must(await sb.from('host_cards').select('id, first_name').in('id', ids)) as { id: string; first_name: string }[];
     const m = new Map(cards.map(c => [c.id, c.first_name]));
-    return ls.map(l => ({ ...l, host_name: m.get(l.host_id) }));
+    return ls.map(l => ({ ...l, host_name: l.is_sample ? 'Raw Expeditions' : m.get(l.host_id) }));
   };
   const BOOKING_COLS = '*, listing:listings(id, title, kind, place, photos:listing_photos(id, listing_id, path, position, credit))';
   const shapeBooking = (b: any): Booking => ({ ...b, listing: b.listing ? shapeListing(b.listing) : undefined });

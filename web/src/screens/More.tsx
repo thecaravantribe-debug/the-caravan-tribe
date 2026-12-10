@@ -100,7 +100,7 @@ export function RouteDetail({ id }: { id: string }) {
           <a className="mini wide" href={href('l/' + van.id)}><div className="mini-art"><Pic listing={van} h={120} w={240} /></div><div><b>{van.title}</b><small>{van.caravan_type} · sleeps {van.sleeps} · {inr(van.rate)} a night</small></div><Icon name="chevron" size={18} /></a></>}
       </div>
       <div className="cta-bar"><div><b>{r.days} days</b> <small>self drive</small><small className="muted block">Book the caravan, then the parks</small></div>
-        {van ? <a className="btn primary" href={href('request/' + van.id)}>Start with the caravan</a> : <a className="btn primary" href={href('explore')}>Find a caravan</a>}</div>
+        {van ? <a className="btn primary" href={href('l/' + van.id)}>See the caravan</a> : <a className="btn primary" href={href('explore')}>Find a caravan</a>}</div>
     </>
   );
 }

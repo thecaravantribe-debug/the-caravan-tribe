@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { haptic, toggleSaved, useSaved } from '../lib/prefs';
 import { AMENITY_ICON, Icon, Pic, Seal } from '../lib/art';
-import { back, href } from '../lib/app';
+import { back, go, href } from '../lib/app';
 import { addDays, fmtDay, inr, parseDay, quote, today } from '../lib/pricing';
 import type { BookingStatus, Listing, ListingStatus } from '../lib/types';
 
 export function AppBar({ title, backTo, right }: { title?: string; backTo?: string | false; right?: ReactNode }) {
   return (
     <header className="appbar">
-      {backTo !== false ? <button className="icon-btn" onClick={() => back(backTo || '')} aria-label="Back"><Icon name="back" size={22} /></button> : <span className="appbar-gap" />}
+      {backTo !== false ? <button className="icon-btn" onClick={() => (backTo ? go(backTo) : back(''))} aria-label="Back"><Icon name="back" size={22} /></button> : <span className="appbar-gap" />}
       <h1>{title || ''}</h1>
       {right || <span className="appbar-gap" />}
     </header>
