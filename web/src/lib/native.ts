@@ -5,7 +5,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { setNativeHaptics } from './prefs';
 
 export const isNative = Capacitor.isNativePlatform();
-export const APK_URL = 'https://github.com/TPC26/the-caravan-tribe/releases/latest/download/caravan-tribe.apk';
+export const APK_URL = 'https://github.com/thecaravantribe-debug/the-caravan-tribe/releases/latest/download/caravan-tribe.apk';
 export const isAndroidBrowser = !isNative && /Android/i.test(navigator.userAgent);
 
 export function initNative() {

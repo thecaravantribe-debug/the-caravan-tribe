@@ -31,7 +31,7 @@ If Supabase doesn't let you edit the templates on its built-in sender, do the "o
 <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
 ```
 
-**Authentication → URL Configuration → Site URL**: `https://tpc26.github.io/the-caravan-tribe/` (change it when the domain is ready).
+**Authentication → URL Configuration → Site URL**: `https://thecaravantribe-debug.github.io/the-caravan-tribe/` (change it when the domain is ready).
 
 **Before launch: set up your own email sender.** Supabase's built-in sender only sends a few emails an hour and is meant for testing. Under **Authentication → Emails → SMTP Settings**, add any SMTP service (Zoho Mail, Brevo, Resend, Amazon SES) using an address like `hello@rawexpeditions.com`.
 
@@ -60,7 +60,7 @@ The **Admin** tab then appears: it lists listings waiting for review (approve, o
 | `VITE_PAY_NAME` | name shown in the UPI app, e.g. `Raw Expeditions Pvt Ltd` |
 | `VITE_SUPPORT_WHATSAPP` | WhatsApp number with country code, digits only, e.g. `919015055636` |
 
-Then **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main` runs the database tests and the app tests, builds, and publishes to `https://tpc26.github.io/the-caravan-tribe/`.
+Then **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main` runs the database tests and the app tests, builds, and publishes to `https://thecaravantribe-debug.github.io/the-caravan-tribe/`.
 
 **On your Mac** (to run it locally): copy `web/.env.example` to `web/.env.local`, fill in the same values, then `cd web && npm install && npm run dev`.
 

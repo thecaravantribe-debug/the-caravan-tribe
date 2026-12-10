@@ -1,5 +1,5 @@
 # Builds the Android app from the same web code and publishes the APK as a GitHub release.
-# Phones download it from: https://github.com/TPC26/the-caravan-tribe/releases/latest/download/caravan-tribe.apk
+# Phones download it from: https://github.com/thecaravantribe-debug/the-caravan-tribe/releases/latest/download/caravan-tribe.apk
 #
 # Signing (needed so each new version installs over the old one): add these repository secrets
 #   ANDROID_KEYSTORE_BASE64   the keystore file, base64-encoded

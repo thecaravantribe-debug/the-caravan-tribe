@@ -6,7 +6,7 @@ The Android app is the same code as the website, wrapped with [Capacitor](https:
 
 Every push to `main` that touches `web/` runs **Android app** on GitHub (`.github/workflows/android.yml`). It builds the APK and publishes it as a release. The newest one is always at:
 
-`https://github.com/TPC26/the-caravan-tribe/releases/latest/download/caravan-tribe.apk`
+`https://github.com/thecaravantribe-debug/the-caravan-tribe/releases/latest/download/caravan-tribe.apk`
 
 The website shows a **Get the Android app** button with this link in the footer when it's opened in a browser on an Android phone.
 
