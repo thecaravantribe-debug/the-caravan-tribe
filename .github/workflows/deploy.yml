@@ -1,6 +1,5 @@
 # Tests the database rules and the app, then publishes the app to GitHub Pages.
-# Supabase keys come from repository variables (Settings → Secrets and variables → Actions → Variables).
-# The anon key is designed to be public; the database rules protect the data.
+# Public app settings (Supabase URL and publishable key, UPI ID) live in web/.env.production.
 name: Test and deploy
 
 on:
@@ -37,12 +36,6 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_PAY_UPI_ID: ${{ vars.VITE_PAY_UPI_ID }}
-          VITE_PAY_NAME: ${{ vars.VITE_PAY_NAME }}
-          VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

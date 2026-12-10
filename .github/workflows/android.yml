@@ -48,12 +48,6 @@ jobs:
       - run: npm ci
       - name: Build the web app
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_PAY_UPI_ID: ${{ vars.VITE_PAY_UPI_ID }}
-          VITE_PAY_NAME: ${{ vars.VITE_PAY_NAME }}
-          VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
       - run: npx cap sync android
 
       - name: Prepare signing key

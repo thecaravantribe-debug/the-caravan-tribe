@@ -50,15 +50,15 @@ The **Admin** tab then appears: it lists listings waiting for review (approve, o
 
 **Project Settings → API** shows the **Project URL** and the **anon public** key. The anon key is meant to be public; the database rules decide what each person can see and do.
 
-**On GitHub** (repo → Settings → Secrets and variables → Actions → **Variables** tab), add:
+**In the project**, put the public values in `web/.env.production` (already filled in for the live project):
 
-| Variable | Value |
+| Setting | Value |
 |---|---|
 | `VITE_SUPABASE_URL` | Project URL |
-| `VITE_SUPABASE_ANON_KEY` | anon public key |
+| `VITE_SUPABASE_ANON_KEY` | the **publishable** key (`sb_publishable_…`). Never the secret key. |
 | `VITE_PAY_UPI_ID` | the UPI ID travellers pay to, e.g. `rawexpeditions@hdfcbank` |
-| `VITE_PAY_NAME` | name shown in the UPI app, e.g. `Raw Expeditions Pvt Ltd` |
-| `VITE_SUPPORT_WHATSAPP` | WhatsApp number with country code, digits only, e.g. `919015055636` |
+| `VITE_PAY_NAME` | name shown in the UPI app |
+| `VITE_SUPPORT_WHATSAPP` | WhatsApp number with country code, digits only |
 
 Then **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main` runs the database tests and the app tests, builds, and publishes to `https://thecaravantribe-debug.github.io/the-caravan-tribe/`.
 
